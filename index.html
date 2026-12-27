@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Waqt — Prayer Times, Clock &amp; Widgets</title>
+  <meta name="description" content="Offline-first Islamic prayer times PWA with live digital & analog clock, Adhan notifications, Qibla compass, calendar alarm export, and home-screen widget studio." />
+  <meta name="theme-color" content="#0b4f41" id="metaThemeColor" />
+
+  <!-- PWA & Mobile Install Meta -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Waqt" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Live Alert Toast -->
+  <div id="alertToast" class="toast hidden" role="status" aria-live="polite">
+    <div class="toast-icon">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    </div>
+    <div class="toast-content">
+      <div class="toast-top">
+        <span id="toastTitle" class="toast-title">Adhan · Waqt</span>
+        <span class="toast-time">now</span>
+      </div>
+      <p id="toastBody" class="toast-body"></p>
+    </div>
+    <button id="toastClose" class="icon-close" type="button" aria-label="Dismiss notification">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="app-shell">
+    <!-- Service Worker Update Banner -->
+    <div id="updateBanner" class="banner hidden">
+      <span>A new version of Waqt is ready.</span>
+      <button id="reloadUpdateBtn" type="button" class="btn-primary">Update</button>
+    </div>
+
+    <!-- Install PWA Prompt Banner -->
+    <div id="installBanner" class="banner hidden">
+      <span>Install Waqt for offline access on your phone.</span>
+      <div style="display:flex;gap:6px;flex-shrink:0">
+        <button id="installNowBtn" type="button" class="btn-primary">Install</button>
+        <button id="installDismissBtn" type="button" class="icon-close" aria-label="Dismiss install banner">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark">
+          <img src="./icons/icon-192.png" alt="Waqt app icon" width="34" height="34" />
+        </div>
+        <div style="min-width:0">
+          <div class="brand-title-row">
+            <h1 class="brand-title">Waqt</h1>
+            <span class="brand-ar ar">وقت</span>
+            <span id="connDot" class="status-dot" title="Offline ready"></span>
+          </div>
+          <p id="headerSubtitle" class="brand-sub">Karachi · Hanafi</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="headerLocationBtn" type="button" class="pill-btn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="headerCityLabel">Karachi</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- TAB 1: TODAY -->
+    <main id="tab-today" class="tab-panel">
+      <section class="card card-pad">
+        <div class="clock-top">
+          <div style="min-width:0">
+            <div id="gregorianDateLabel" class="date-greg">—</div>
+            <div id="hijriDateLabel" class="date-hijri">—</div>
+          </div>
+          <div class="segmented" role="group" aria-label="Clock display mode">
+            <button type="button" data-clock-mode="digital" class="clock-mode-btn">Digital</button>
+            <button type="button" data-clock-mode="analog" class="clock-mode-btn">Analog</button>
+          </div>
+        </div>
+
+        <div id="digitalClockWrap" class="digital-wrap">
+          <div class="clock-digits tabular">
+            <span id="liveClockHM" class="clock-hm">--:--</span>
+            <div class="clock-meta">
+              <span id="liveClockSec" class="clock-sec mono">--</span>
+              <span id="liveClockAmPm" class="clock-ap">--</span>
+            </div>
+          </div>
+          <p id="liveClockTzNote" class="clock-tz">Local time in Karachi (UTC+5)</p>
+        </div>
+
+        <div id="analogClockWrap" class="analog-wrap hidden">
+          <svg class="analog-svg" viewBox="0 0 200 200" aria-label="Analog prayer clock">
+            <circle cx="100" cy="100" r="90" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="2" />
+            <circle cx="100" cy="100" r="82" fill="none" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 6" />
+            <g id="analogTicks"></g>
+            <g id="analogNextMarker">
+              <circle cx="100" cy="18" r="5" fill="var(--primary)" />
+              <line x1="100" y1="18" x2="100" y2="30" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" />
+            </g>
+            <line id="handHour" x1="100" y1="100" x2="100" y2="54" stroke="var(--text)" stroke-width="4.5" stroke-linecap="round" />
+            <line id="handMin" x1="100" y1="100" x2="100" y2="36" stroke="var(--text)" stroke-width="3" stroke-linecap="round" />
+            <line id="handSec" x1="100" y1="112" x2="100" y2="28" stroke="var(--primary)" stroke-width="1.5" stroke-linecap="round" />
+            <circle cx="100" cy="100" r="4.5" fill="var(--primary)" />
+            <circle cx="100" cy="100" r="2" fill="var(--surface)" />
+          </svg>
+          <div class="analog-caption">
+            <span id="analogDigitalSub" class="tabular" style="font-weight:600;color:var(--text)">--:--:--</span>
+            <span><span class="pin-dot"></span>Next prayer pin</span>
+          </div>
+        </div>
+
+        <div class="countdown-box">
+          <div class="countdown-row">
+            <div class="countdown-next">
+              <span style="color:var(--text-muted)">Next:</span>
+              <span id="nextPrayerName" class="countdown-next-name">—</span>
+              <span id="nextPrayerTime" class="countdown-next-time tabular">—</span>
+            </div>
+            <span id="nextPrayerCountdown" class="countdown-timer tabular mono">--:--:--</span>
+          </div>
+          <div class="progress-track">
+            <div id="prayerProgressBar" class="progress-fill" style="width:0%"></div>
+          </div>
+          <div class="progress-meta">
+            <span id="currentWindowLabel">Current: —</span>
+            <span id="windowProgressPct" class="tabular">0%</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="section-eyebrow">Five Daily Prayers</h2>
+          <div class="prayer-badges">
+            <span id="streakBadge" class="badge-chip tabular hidden">0d streak</span>
+            <span id="trackerSummaryPill" class="badge-chip tabular">0 / 5 prayed</span>
+          </div>
+        </div>
+        <div id="prayerList"></div>
+      </section>
+
+      <section class="card">
+        <button id="toggleExtraTimesBtn" type="button" class="accordion-trigger">
+          <div>
+            <span class="accordion-title">Sunnah &amp; Night Times</span>
+            <span class="accordion-sub">Ishraq · Midnight · Tahajjud</span>
+          </div>
+          <svg id="extraTimesChevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" style="transition:transform 0.18s ease"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="extraTimesBody" class="accordion-body hidden"></div>
+      </section>
+
+      <p id="methodSummaryNote" class="method-note"></p>
+    </main>
+
+    <!-- TAB 2: WIDGET STUDIO -->
+    <main id="tab-widgets" class="tab-panel hidden">
+      <section class="card card-pad stack-sm">
+        <div class="row-between">
+          <div>
+            <h2 class="card-title">Home &amp; Lock Screen Widgets</h2>
+            <p class="card-desc">Live previews synced to your clock and city.</p>
+          </div>
+          <button id="copyWidgetSpecBtn" type="button" class="btn-secondary">Copy Spec</button>
+        </div>
+
+        <div class="row-between divider-top" style="flex-wrap:wrap;margin-top:2px">
+          <span class="field-label">Theme</span>
+          <div class="theme-swatches">
+            <button type="button" data-widget-theme="emerald" class="swatch-btn">Emerald</button>
+            <button type="button" data-widget-theme="sand" class="swatch-btn">Sand</button>
+            <button type="button" data-widget-theme="obsidian" class="swatch-btn">Obsidian</button>
+            <button type="button" data-widget-theme="auto" class="swatch-btn">Auto</button>
+          </div>
+        </div>
+
+        <div class="row-wrap">
+          <label class="check-label"><input id="widgetShowArabic" type="checkbox" /> Arabic names</label>
+          <label class="check-label"><input id="widgetShowSunrise" type="checkbox" /> Include Sunrise</label>
+          <label class="check-label"><input id="widgetShowSeconds" type="checkbox" /> Live seconds</label>
+        </div>
+      </section>
+
+      <section id="widgetShowcaseBg" class="wallpaper wallpaper-emerald">
+        <div>
+          <div id="widgetLabelLock" class="w-section-label">Lock Screen · Inline &amp; Strip</div>
+          <div id="widgetLockPreview" class="w-card"></div>
+        </div>
+        <div>
+          <div id="widgetLabelSmall" class="w-section-label">Home Screen · Small (2×2)</div>
+          <div class="w-grid-2">
+            <div id="widgetSmallClock" class="w-card w-sq"></div>
+            <div id="widgetSmallCountdown" class="w-card w-sq"></div>
+          </div>
+        </div>
+        <div>
+          <div id="widgetLabelMedium" class="w-section-label">Home Screen · Wide Bar (4×2)</div>
+          <div id="widgetMediumBar" class="w-card"></div>
+        </div>
+        <div>
+          <div id="widgetLabelLarge" class="w-section-label">Home Screen · Full Card (4×4)</div>
+          <div id="widgetLargeCard" class="w-card"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 3: ALERTS & ADHAN -->
+    <main id="tab-alerts" class="tab-panel hidden">
+      <section class="card card-pad stack-sm">
+        <div class="row-between" style="align-items:flex-start">
+          <div>
+            <h2 class="card-title">Adhan &amp; Reminders</h2>
+            <p id="notifPermissionStatus" class="card-desc">Checking notification status…</p>
+          </div>
+          <button id="enableNotifBtn" type="button" class="btn-primary">Enable Alerts</button>
+        </div>
+
+        <div class="btn-grid-2 divider-top" style="margin-top:2px">
+          <button id="testAdhanSoundBtn" type="button" class="btn-secondary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            Preview Call Tone
+          </button>
+          <button id="testNotifBtn" type="button" class="btn-secondary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            Test Notification
+          </button>
+        </div>
+      </section>
+
+      <!-- Calendar Alarm Export (Solves Locked-Phone Background Alarms for PWAs!) -->
+      <section class="card card-pad stack-sm">
+        <div class="row-between" style="align-items:flex-start">
+          <div>
+            <h2 class="card-title">Locked-Phone Prayer Alarms (.ics)</h2>
+            <p class="card-desc">Export the next 7 days into Google or Apple Calendar so alarms ring reliably even when the browser is closed.</p>
+          </div>
+        </div>
+        <button id="exportIcsBtn" type="button" class="btn-secondary btn-full">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download 7-Day Prayer Calendar (.ics)
+        </button>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h3 class="section-eyebrow">Per-Prayer Call Settings</h3>
+          <span style="font-size:12px;color:var(--text-muted)">Auto-saved</span>
+        </div>
+        <div id="alertRows"></div>
+      </section>
+
+      <section class="card card-pad stack-sm">
+        <h3 class="section-eyebrow">Smart Guards</h3>
+        <label class="switch-row">
+          <div>
+            <div style="font-size:13px;font-weight:600">Fajr Follow-Up Alarm</div>
+            <div class="card-desc">Extra gentle wake-up nudge 5 min after Fajr Adhan.</div>
+          </div>
+          <input id="fajrGuardToggle" type="checkbox" />
+        </label>
+
+        <div class="row-between divider-top" style="margin-top:2px">
+          <div>
+            <div style="font-size:13px;font-weight:600">Jamaat Auto-Silent Reminder</div>
+            <div class="card-desc">Prompts you to silence your phone during prayer.</div>
+          </div>
+          <select id="autoSilentSelect" class="select" style="width:auto">
+            <option value="0">Off</option>
+            <option value="15">15 min</option>
+            <option value="20">20 min</option>
+            <option value="30">30 min</option>
+          </select>
+        </div>
+      </section>
+
+      <p class="muted-note">
+        Live PWA notifications trigger via the offline Service Worker while Waqt is running or open in the background. Use the <strong style="color:var(--text)">.ics Calendar Export</strong> above for guaranteed OS-level locked-screen alarms on both Android and iPhone.
+      </p>
+    </main>
+
+    <!-- TAB 4: QIBLA -->
+    <main id="tab-qibla" class="tab-panel hidden">
+      <section class="card card-pad qibla-center">
+        <h2 class="card-title">Qibla Direction</h2>
+        <p id="qiblaCitySubtitle" class="card-desc">Bearing from Karachi to Makkah al-Mukarramah</p>
+
+        <svg class="compass-svg" viewBox="0 0 240 240" aria-label="Qibla direction compass">
+          <circle cx="120" cy="120" r="106" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="2" />
+          <g opacity="0.14" stroke="var(--text)" stroke-width="1" fill="none">
+            <rect x="64" y="64" width="112" height="112" />
+            <rect x="64" y="64" width="112" height="112" transform="rotate(45 120 120)" />
+          </g>
+          <g id="compassDialGroup">
+            <g id="compassTicks"></g>
+            <text x="120" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">N</text>
+            <text x="206" y="124" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text-muted)">E</text>
+            <text x="120" y="214" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text-muted)">S</text>
+            <text x="34" y="124" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text-muted)">W</text>
+            <g id="qiblaNeedleGroup">
+              <line x1="120" y1="120" x2="120" y2="38" stroke="var(--primary)" stroke-width="3.5" stroke-linecap="round" />
+              <polygon points="120,25 111,44 129,44" fill="var(--primary)" />
+              <rect x="113" y="49" width="14" height="14" rx="2" fill="var(--text)" stroke="var(--primary)" stroke-width="1.5" />
+              <line x1="113" y1="54" x2="127" y2="54" stroke="var(--primary)" stroke-width="1.2" />
+            </g>
+          </g>
+          <polygon points="120,6 115,16 125,16" fill="var(--text)" />
+          <circle cx="120" cy="120" r="8" fill="var(--surface)" stroke="var(--primary)" stroke-width="2.5" />
+          <circle cx="120" cy="120" r="3" fill="var(--primary)" />
+        </svg>
+
+        <div class="grid-3">
+          <div class="stat-box">
+            <div class="stat-label">Bearing</div>
+            <div id="qiblaBearingText" class="stat-val tabular">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Cardinal</div>
+            <div id="qiblaCardinalText" class="stat-val">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Distance</div>
+            <div id="qiblaDistanceText" class="stat-val tabular">—</div>
+          </div>
+        </div>
+
+        <div id="qiblaAlignedBadge" class="align-badge">Rotate phone or drag slider to align</div>
+
+        <div class="divider-top" style="text-align:left;display:flex;flex-direction:column;gap:8px">
+          <div class="row-between" style="font-size:12px">
+            <label for="headingSlider" style="color:var(--text-muted);font-weight:550">Simulate Phone Heading</label>
+            <span id="headingValueText" class="mono tabular">0° N</span>
+          </div>
+          <input id="headingSlider" type="range" min="0" max="359" value="0" class="range-input" />
+          <div class="row-between">
+            <button id="alignQiblaQuickBtn" type="button" class="link-btn">Point to Qibla</button>
+            <button id="enableCompassBtn" type="button" class="btn-secondary">Use Live Sensor</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 5: SETTINGS -->
+    <main id="tab-settings" class="tab-panel hidden">
+      <!-- App Install & Offline Status Card -->
+      <section class="card card-pad stack-sm">
+        <div class="row-between">
+          <div>
+            <h2 class="card-title">Install &amp; Offline App</h2>
+            <p id="pwaStatusText" class="card-desc">Checking offline cache…</p>
+          </div>
+          <button id="settingsInstallBtn" type="button" class="btn-primary hidden">Install App</button>
+        </div>
+        <p id="iosInstallHint" class="card-desc" style="padding-top:4px;border-top:1px solid var(--border)">
+          iPhone / iPad: tap <strong>Share</strong> → <strong>Add to Home Screen</strong>. Android Chrome: tap <strong>Install</strong> or <strong>⋮ → Install app</strong>.
+        </p>
+      </section>
+
+      <!-- Location Card -->
+      <section class="card card-pad stack-sm">
+        <div class="row-between">
+          <h2 class="card-title">Location</h2>
+          <button id="useGpsBtn" type="button" class="btn-secondary">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+            Use GPS
+          </button>
+        </div>
+        <div class="field">
+          <label for="citySelect">Select City</label>
+          <select id="citySelect" class="select"></select>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="customLat">Latitude</label>
+            <input id="customLat" type="number" step="0.0001" class="input tabular" />
+          </div>
+          <div class="field">
+            <label for="customLng">Longitude</label>
+            <input id="customLng" type="number" step="0.0001" class="input tabular" />
+          </div>
+          <div class="field">
+            <label for="customTz">UTC Offset</label>
+            <input id="customTz" type="number" step="0.5" min="-12" max="14" class="input tabular" />
+          </div>
+        </div>
+        <button id="applyCustomCoordsBtn" type="button" class="btn-secondary btn-full">Apply Custom Coordinates</button>
+      </section>
+
+      <!-- Calculation & Display -->
+      <section class="card card-pad stack-sm">
+        <h2 class="card-title">Calculation &amp; Display</h2>
+        <div class="field">
+          <label for="methodSelect">Authority / Method</label>
+          <select id="methodSelect" class="select"></select>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="asrMethodSelect">Asr Madhhab</label>
+            <select id="asrMethodSelect" class="select">
+              <option value="hanafi">Hanafi (2× shadow)</option>
+              <option value="standard">Shafi'i / Standard (1×)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="timeFormatSelect">Clock Format</label>
+            <select id="timeFormatSelect" class="select">
+              <option value="12">12-Hour (AM/PM)</option>
+              <option value="24">24-Hour</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-between divider-top" style="margin-top:2px">
+          <div>
+            <div style="font-size:13px;font-weight:550">App Appearance</div>
+            <div class="card-desc">Follow system or lock Light / Dark</div>
+          </div>
+          <select id="appThemeSelect" class="select" style="width:auto">
+            <option value="auto">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </div>
+        <div class="row-between divider-top" style="margin-top:2px">
+          <div>
+            <div style="font-size:13px;font-weight:550">Hijri Date Adjustment</div>
+            <div class="card-desc">Match local moon sighting</div>
+          </div>
+          <div class="stepper">
+            <button id="hijriMinusBtn" type="button" class="step-btn" aria-label="Decrease Hijri date">−</button>
+            <span id="hijriOffsetVal" class="step-val mono tabular">0d</span>
+            <button id="hijriPlusBtn" type="button" class="step-btn" aria-label="Increase Hijri date">+</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Manual Masjid Tuning -->
+      <section class="card card-pad stack-sm">
+        <div>
+          <h2 class="card-title">Masjid Minute Offsets</h2>
+          <p class="card-desc">Fine-tune ±30 min per prayer to match your local mosque.</p>
+        </div>
+        <div id="offsetRows"></div>
+      </section>
+
+      <button id="resetAllBtn" type="button" class="btn-secondary btn-full">Reset All Settings to Default</button>
+    </main>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <div class="nav-inner">
+      <button type="button" data-tab="today" class="nav-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+        <span>Today</span>
+      </button>
+      <button type="button" data-tab="widgets" class="nav-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/></svg>
+        <span>Widgets</span>
+      </button>
+      <button type="button" data-tab="alerts" class="nav-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Alerts</span>
+      </button>
+      <button type="button" data-tab="qibla" class="nav-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        <span>Qibla</span>
+      </button>
+      <button type="button" data-tab="settings" class="nav-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51.3.13.62.2.95.2H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <script src="./app.js"></script>
+</body>
+</html>
