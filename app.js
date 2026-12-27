@@ -443,8 +443,13 @@
   ['pointerdown', 'keydown', 'touchend'].forEach((t) => document.addEventListener(t, unlockAudio, true));
   document.addEventListener('visibilitychange', () => { if (!document.hidden && audioCtx) unlockAudio(); });
 
+  // Real adhan recording (CC0, Wikimedia Commons: "Beautiful adhan.ogg" by Adam-synagda)
+  const adhanAudio = new Audio('https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_adhan.ogg');
   async function playCallTone(type) {
     unlockAudio();
+    if (type === 'adhan') {
+      try { adhanAudio.currentTime = 0; await adhanAudio.play(); return true; } catch (e) { /* offline or unsupported: use tone */ }
+    }
     if (!audioCtx) return false;
     if (audioCtx.state !== 'running') {
       await Promise.race([audioCtx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 400))]);
@@ -479,6 +484,7 @@
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => document.getElementById('alertToast').classList.add('hidden'), 6000);
 
+    if (window.WaqtAndroid) return;
     if (fireSystemNotif && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       if (swRegistration && swRegistration.active) {
         swRegistration.active.postMessage({
@@ -1071,6 +1077,7 @@
   }
 
   function checkLiveAlerts(cityNow, ctx) {
+    if (window.WaqtAndroid) return;
     const nowMinInt = cityNow.hh * 60 + cityNow.mm;
     const due = (t) => (nowMinInt - t + 1440) % 1440 < 3;
 
@@ -1109,7 +1116,32 @@
     });
   }
 
+  // Android app: hand 30 days of alerts to the system for the widget and adhan
+  function syncNative() {
+    if (!window.WaqtAndroid) return;
+    const c = getCityNow();
+    const events = [];
+    for (let i = 0; i < 30; i++) {
+      const day = new Date(Date.UTC(c.y, c.m - 1, c.d + i, 12));
+      const y = day.getUTCFullYear(), m = day.getUTCMonth() + 1, d = day.getUTCDate();
+      const tz = tzAt(day.getTime());
+      const times = computeDayMinutes(y, m, d, state.lat, state.lng, tz, state.method, state.asrMethod, state.offsets);
+      FIVE_PRAYERS.forEach((p) => {
+        const cfg = state.alerts[p.key] || { mode: 'adhan', preMin: 10 };
+        const t = Date.UTC(y, m - 1, d, 0, times[p.key]) - tz * 3600000;
+        events.push({ t, prayer: p.label, title: `It is time for ${p.label}`, mode: cfg.mode });
+        if (cfg.mode === 'off') return;
+        const soft = cfg.mode === 'silent' ? 'silent' : 'chime';
+        if (cfg.preMin > 0) events.push({ t: t - cfg.preMin * 60000, title: `${p.label} in ${cfg.preMin} minutes`, mode: soft });
+        if (p.key === 'fajr' && state.fajrGuard) events.push({ t: t + 300000, title: 'Fajr follow-up reminder', mode: cfg.mode });
+      });
+    }
+    events.sort((a, b) => a.t - b.t);
+    window.WaqtAndroid.schedule(JSON.stringify(events));
+  }
+
   function tick(full) {
+    if (full) syncNative();
     const cityNow = getCityNow();
     const ctx = getScheduleContext(cityNow);
     renderHeader();
@@ -1148,6 +1180,7 @@
   window.addEventListener('offline', () => renderHeader());
 
   document.getElementById('headerLocationBtn').addEventListener('click', () => switchTab('settings'));
+  document.getElementById('toastClose').addEventListener('click', () => adhanAudio.pause());
   document.getElementById('toastClose').addEventListener('click', () => document.getElementById('alertToast').classList.add('hidden'));
 
   document.querySelectorAll('.clock-mode-btn').forEach((btn) => {
@@ -1280,6 +1313,7 @@
       const k = modeSel.dataset.alertMode;
       state.alerts[k] = { ...(state.alerts[k] || { preMin: 10 }), mode: modeSel.value };
       saveState();
+      syncNative();
       tick(false);
       return;
     }
@@ -1288,11 +1322,13 @@
       const k = preSel.dataset.alertPre;
       state.alerts[k] = { ...(state.alerts[k] || { mode: 'adhan' }), preMin: Number(preSel.value) };
       saveState();
+      syncNative();
     }
   });
   document.getElementById('fajrGuardToggle').addEventListener('change', (e) => {
     state.fajrGuard = e.target.checked;
     saveState();
+    syncNative();
   });
   document.getElementById('autoSilentSelect').addEventListener('change', (e) => {
     state.autoSilentMin = Number(e.target.value);
