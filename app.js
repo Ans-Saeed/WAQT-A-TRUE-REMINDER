@@ -8,24 +8,24 @@
 
   const CITIES = [
     // Pakistan
-    { id: 'karachi', group: 'Pakistan', name: 'Karachi', country: 'Pakistan', lat: 24.8607, lng: 67.0011, tz: 5, defaultMethod: 'karachi', defaultAsr: 'hanafi' },
-    { id: 'lahore', group: 'Pakistan', name: 'Lahore', country: 'Pakistan', lat: 31.5204, lng: 74.3587, tz: 5, defaultMethod: 'karachi', defaultAsr: 'hanafi' },
-    { id: 'islamabad', group: 'Pakistan', name: 'Islamabad', country: 'Pakistan', lat: 33.6844, lng: 73.0479, tz: 5, defaultMethod: 'karachi', defaultAsr: 'hanafi' },
-    { id: 'rawalpindi', group: 'Pakistan', name: 'Rawalpindi', country: 'Pakistan', lat: 33.5651, lng: 73.0169, tz: 5, defaultMethod: 'karachi', defaultAsr: 'hanafi' },
-    { id: 'peshawar', group: 'Pakistan', name: 'Peshawar', country: 'Pakistan', lat: 34.0151, lng: 71.5249, tz: 5, defaultMethod: 'karachi', defaultAsr: 'hanafi' },
-    { id: 'multan', group: 'Pakistan', name: 'Multan', country: 'Pakistan', lat: 30.1575, lng: 71.5249, tz: 5, defaultMethod: 'karachi', defaultAsr: 'hanafi' },
-    { id: 'quetta', group: 'Pakistan', name: 'Quetta', country: 'Pakistan', lat: 30.1798, lng: 66.9750, tz: 5, defaultMethod: 'karachi', defaultAsr: 'hanafi' },
-    { id: 'faisalabad', group: 'Pakistan', name: 'Faisalabad', country: 'Pakistan', lat: 31.4504, lng: 73.1350, tz: 5, defaultMethod: 'karachi', defaultAsr: 'hanafi' },
+    { id: 'karachi', zone: 'Asia/Karachi', group: 'Pakistan', name: 'Karachi', country: 'Pakistan', lat: 24.8607, lng: 67.0011, tz: 5, defaultMethod: 'karachi', defaultAsr: 'hanafi' },
+    { id: 'lahore', zone: 'Asia/Karachi', group: 'Pakistan', name: 'Lahore', country: 'Pakistan', lat: 31.5204, lng: 74.3587, tz: 5, defaultMethod: 'karachi', defaultAsr: 'hanafi' },
+    { id: 'islamabad', zone: 'Asia/Karachi', group: 'Pakistan', name: 'Islamabad', country: 'Pakistan', lat: 33.6844, lng: 73.0479, tz: 5, defaultMethod: 'karachi', defaultAsr: 'hanafi' },
+    { id: 'rawalpindi', zone: 'Asia/Karachi', group: 'Pakistan', name: 'Rawalpindi', country: 'Pakistan', lat: 33.5651, lng: 73.0169, tz: 5, defaultMethod: 'karachi', defaultAsr: 'hanafi' },
+    { id: 'peshawar', zone: 'Asia/Karachi', group: 'Pakistan', name: 'Peshawar', country: 'Pakistan', lat: 34.0151, lng: 71.5249, tz: 5, defaultMethod: 'karachi', defaultAsr: 'hanafi' },
+    { id: 'multan', zone: 'Asia/Karachi', group: 'Pakistan', name: 'Multan', country: 'Pakistan', lat: 30.1575, lng: 71.5249, tz: 5, defaultMethod: 'karachi', defaultAsr: 'hanafi' },
+    { id: 'quetta', zone: 'Asia/Karachi', group: 'Pakistan', name: 'Quetta', country: 'Pakistan', lat: 30.1798, lng: 66.9750, tz: 5, defaultMethod: 'karachi', defaultAsr: 'hanafi' },
+    { id: 'faisalabad', zone: 'Asia/Karachi', group: 'Pakistan', name: 'Faisalabad', country: 'Pakistan', lat: 31.4504, lng: 73.1350, tz: 5, defaultMethod: 'karachi', defaultAsr: 'hanafi' },
     // Global
-    { id: 'makkah', group: 'Global', name: 'Makkah', country: 'Saudi Arabia', lat: 21.3891, lng: 39.8579, tz: 3, defaultMethod: 'makkah', defaultAsr: 'standard' },
-    { id: 'madinah', group: 'Global', name: 'Madinah', country: 'Saudi Arabia', lat: 24.5247, lng: 39.5692, tz: 3, defaultMethod: 'makkah', defaultAsr: 'standard' },
-    { id: 'dubai', group: 'Global', name: 'Dubai', country: 'UAE', lat: 25.2048, lng: 55.2708, tz: 4, defaultMethod: 'mwl', defaultAsr: 'standard' },
-    { id: 'istanbul', group: 'Global', name: 'Istanbul', country: 'Turkey', lat: 41.0082, lng: 28.9784, tz: 3, defaultMethod: 'mwl', defaultAsr: 'hanafi' },
-    { id: 'cairo', group: 'Global', name: 'Cairo', country: 'Egypt', lat: 30.0444, lng: 31.2357, tz: 2, defaultMethod: 'egypt', defaultAsr: 'standard' },
-    { id: 'london', group: 'Global', name: 'London', country: 'UK', lat: 51.5072, lng: -0.1276, tz: 0, defaultMethod: 'mwl', defaultAsr: 'hanafi' },
-    { id: 'newyork', group: 'Global', name: 'New York', country: 'USA', lat: 40.7128, lng: -74.0060, tz: -5, defaultMethod: 'isna', defaultAsr: 'standard' },
-    { id: 'kualalumpur', group: 'Global', name: 'Kuala Lumpur', country: 'Malaysia', lat: 3.1390, lng: 101.6869, tz: 8, defaultMethod: 'mwl', defaultAsr: 'standard' },
-    { id: 'jakarta', group: 'Global', name: 'Jakarta', country: 'Indonesia', lat: -6.2088, lng: 106.8456, tz: 7, defaultMethod: 'mwl', defaultAsr: 'standard' }
+    { id: 'makkah', zone: 'Asia/Riyadh', group: 'Global', name: 'Makkah', country: 'Saudi Arabia', lat: 21.3891, lng: 39.8579, tz: 3, defaultMethod: 'makkah', defaultAsr: 'standard' },
+    { id: 'madinah', zone: 'Asia/Riyadh', group: 'Global', name: 'Madinah', country: 'Saudi Arabia', lat: 24.5247, lng: 39.5692, tz: 3, defaultMethod: 'makkah', defaultAsr: 'standard' },
+    { id: 'dubai', zone: 'Asia/Dubai', group: 'Global', name: 'Dubai', country: 'UAE', lat: 25.2048, lng: 55.2708, tz: 4, defaultMethod: 'mwl', defaultAsr: 'standard' },
+    { id: 'istanbul', zone: 'Europe/Istanbul', group: 'Global', name: 'Istanbul', country: 'Turkey', lat: 41.0082, lng: 28.9784, tz: 3, defaultMethod: 'mwl', defaultAsr: 'hanafi' },
+    { id: 'cairo', zone: 'Africa/Cairo', group: 'Global', name: 'Cairo', country: 'Egypt', lat: 30.0444, lng: 31.2357, tz: 2, defaultMethod: 'egypt', defaultAsr: 'standard' },
+    { id: 'london', zone: 'Europe/London', group: 'Global', name: 'London', country: 'UK', lat: 51.5072, lng: -0.1276, tz: 0, defaultMethod: 'mwl', defaultAsr: 'hanafi' },
+    { id: 'newyork', zone: 'America/New_York', group: 'Global', name: 'New York', country: 'USA', lat: 40.7128, lng: -74.0060, tz: -5, defaultMethod: 'isna', defaultAsr: 'standard' },
+    { id: 'kualalumpur', zone: 'Asia/Kuala_Lumpur', group: 'Global', name: 'Kuala Lumpur', country: 'Malaysia', lat: 3.1390, lng: 101.6869, tz: 8, defaultMethod: 'mwl', defaultAsr: 'standard' },
+    { id: 'jakarta', zone: 'Asia/Jakarta', group: 'Global', name: 'Jakarta', country: 'Indonesia', lat: -6.2088, lng: 106.8456, tz: 7, defaultMethod: 'mwl', defaultAsr: 'standard' }
   ];
 
   const METHODS = {
@@ -81,7 +81,10 @@
     extraOpen: false,
     prayedByDate: {},
     phoneHeading: 0,
-    installDismissed: false
+    installDismissed: false,
+    zone: null,
+    tasbih: 0,
+    qaza: {}
   };
 
   function clone(obj) {
@@ -115,8 +118,10 @@
 
   let state = loadState();
   let toastTimer = null;
-  let lastAlertKeyFired = '';
+  let lastListHtml = '';
+  const firedAlerts = new Set();
   let compassListening = false;
+  let sensorTilted = false;
   let deferredInstallPrompt = null;
   let swRegistration = null;
   let waitingWorker = null;
@@ -256,7 +261,7 @@
     const isha = toMin(ishaH, offsets.isha);
 
     const ishraq = sunrise + 15;
-    const nightTotalMin = (sunrise + 1440 - maghrib) % 1440;
+    const nightTotalMin = (fajr + 1440 - maghrib) % 1440;
     const midnight = (maghrib + Math.round(nightTotalMin / 2)) % 1440;
     const tahajjud = (maghrib + Math.round((nightTotalMin * 2) / 3)) % 1440;
 
@@ -282,7 +287,22 @@
   }
 
   // ---------- Time Helpers ----------
+  function tzAt(ms) {
+    const city = CITIES.find((c) => c.id === state.cityId);
+    const zone = city ? city.zone : state.zone;
+    if (!zone) return state.tz;
+    try {
+      const p = {};
+      new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
+        .formatToParts(new Date(ms)).forEach((x) => { p[x.type] = Number(x.value); });
+      return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - ms) / 900000) / 4;
+    } catch (e) {
+      return state.tz;
+    }
+  }
+
   function getCityNow() {
+    state.tz = tzAt(Date.now());
     const now = new Date();
     const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
     const d = new Date(utcMs + state.tz * 3600000);
@@ -522,14 +542,15 @@
       const y = target.getUTCFullYear();
       const m = target.getUTCMonth() + 1;
       const d = target.getUTCDate();
-      const times = computeDayMinutes(y, m, d, state.lat, state.lng, state.tz, state.method, state.asrMethod, state.offsets);
+      const tz = tzAt(Date.UTC(y, m - 1, d, 12));
+      const times = computeDayMinutes(y, m, d, state.lat, state.lng, tz, state.method, state.asrMethod, state.offsets);
 
       FIVE_PRAYERS.forEach((p) => {
         const cfg = state.alerts[p.key] || { mode: 'adhan', preMin: 10 };
         if (cfg.mode === 'off') return;
 
         const normMin = ((times[p.key] % 1440) + 1440) % 1440;
-        const startUtcMs = Date.UTC(y, m - 1, d, 0, normMin) - state.tz * 3600000;
+        const startUtcMs = Date.UTC(y, m - 1, d, 0, normMin) - tz * 3600000;
         const endUtcMs = startUtcMs + (Math.max(10, state.autoSilentMin || 15)) * 60000;
         const uid = `waqt-${p.key}-${y}${String(m).padStart(2, '0')}${String(d).padStart(2, '0')}@waqt.local`;
 
@@ -695,7 +716,7 @@
             </button>
             <div style="min-width:0">
               <div class="prayer-name-line">
-                <span class="prayer-name">${p.label}</span>
+                <span class="prayer-name">${p.key === 'dhuhr' && cityNow.dateObj.getDay() === 5 ? 'Jumu’ah' : p.label}</span>
                 <span class="prayer-ar ar">${p.arabic}</span>
                 ${isNext ? '<span class="tag-next">Next</span>' : ''}
                 ${isCurrent ? '<span class="tag-now">Now</span>' : ''}
@@ -724,12 +745,20 @@
         `;
       }
     });
-    document.getElementById('prayerList').innerHTML = html;
+    if (html !== lastListHtml) { document.getElementById('prayerList').innerHTML = html; lastListHtml = html; }
+    renderExtras();
 
     const extraBody = document.getElementById('extraTimesBody');
     extraBody.classList.toggle('hidden', !state.extraOpen);
     document.getElementById('extraTimesChevron').style.transform = state.extraOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+    const t = ctx.today;
+    const range = (a, b) => `${formatMinutes(a)} – ${formatMinutes(b)}`;
     extraBody.innerHTML = `
+      <div class="extra-row"><span class="extra-label">Sehri ends</span><span class="extra-val tabular">${formatMinutes(t.fajr)}</span></div>
+      <div class="extra-row"><span class="extra-label">Iftar</span><span class="extra-val tabular">${formatMinutes(t.maghrib)}</span></div>
+      <div class="extra-row"><span class="extra-label">No nafl: sunrise (approx.)</span><span class="extra-val tabular">${range(t.sunrise, t.ishraq)}</span></div>
+      <div class="extra-row"><span class="extra-label">No prayer: zawal (approx.)</span><span class="extra-val tabular">${range(t.dhuhr - 7, t.dhuhr)}</span></div>
+      <div class="extra-row"><span class="extra-label">No nafl: sunset (approx.)</span><span class="extra-val tabular">${range(t.maghrib - 15, t.maghrib)}</span></div>
       <div class="extra-row"><span class="extra-label">Ishraq (approx. +15m after sunrise)</span><span class="extra-val tabular">${formatMinutes(ctx.today.ishraq)}</span></div>
       <div class="extra-row"><span class="extra-label">Islamic Midnight (mid-night)</span><span class="extra-val tabular">${formatMinutes(ctx.today.midnight)}</span></div>
       <div class="extra-row"><span class="extra-label">Tahajjud (last third of night)</span><span class="extra-val tabular">${formatMinutes(ctx.today.tahajjud)}</span></div>
@@ -914,6 +943,34 @@
     }).join('');
   }
 
+  function renderExtras() {
+    document.getElementById('tasbihBtn').textContent = state.tasbih;
+    const html = [...FIVE_PRAYERS, { key: 'witr', label: 'Witr' }].map((p) => `
+      <div class="offset-row">
+        <span style="font-size:13px">${p.label}</span>
+        <div class="stepper">
+          <button type="button" class="step-btn" data-qaza="${p.key}" data-delta="-1" aria-label="One ${p.label} made up">−</button>
+          <span class="step-val tabular">${state.qaza[p.key] || 0}</span>
+          <button type="button" class="step-btn" data-qaza="${p.key}" data-delta="1" aria-label="Add missed ${p.label}">+</button>
+        </div>
+      </div>`).join('');
+    const el = document.getElementById('qazaRows');
+    if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+  }
+
+  // Sun direction: a compass check that needs no sensor
+  function sunHint(bearing) {
+    const now = new Date();
+    const { decl, eqt } = sunPosition(now.getTime() / 86400000 + 2440587.5);
+    const ut = now.getUTCHours() + now.getUTCMinutes() / 60;
+    const H = 15 * (ut + state.lng / 15 + eqt - 12);
+    const alt = arcsinD(sinD(state.lat) * sinD(decl) + cosD(state.lat) * cosD(decl) * cosD(H));
+    if (alt < 5 || alt > 75) return 'Sun check works when the sun is up and not overhead.';
+    const az = fixAngle(arctan2D(sinD(H), cosD(H) * sinD(state.lat) - tanD(decl) * cosD(state.lat)) + 180, 360);
+    const turn = ((bearing - az + 540) % 360) - 180;
+    return `Sun check: face the sun, then turn ${Math.round(Math.abs(turn))}° to your ${turn >= 0 ? 'right' : 'left'}.`;
+  }
+
   function renderQiblaTab() {
     const q = computeQibla(state.lat, state.lng);
     document.getElementById('qiblaCitySubtitle').textContent = `Bearing from ${getCurrentCityName()} to Makkah al-Mukarramah`;
@@ -930,8 +987,12 @@
     document.getElementById('qiblaNeedleGroup').setAttribute('transform', `rotate(${q.bearing} 120 120)`);
 
     const diff = Math.abs((((q.bearing - heading) + 540) % 360) - 180);
+    document.getElementById('sunHint').textContent = sunHint(q.bearing);
     const badge = document.getElementById('qiblaAlignedBadge');
-    if (diff <= 5) {
+    if (compassListening && sensorTilted) {
+      badge.textContent = 'Hold the phone flat';
+      badge.className = 'align-badge';
+    } else if (diff <= 5) {
       badge.textContent = 'Aligned with Qibla — facing Makkah';
       badge.className = 'align-badge aligned';
     } else {
@@ -1014,37 +1075,37 @@
   }
 
   function checkLiveAlerts(cityNow, ctx) {
-    if (cityNow.ss !== 0) return;
     const nowMinInt = cityNow.hh * 60 + cityNow.mm;
+    const due = (t) => (nowMinInt - t + 1440) % 1440 < 3;
 
     FIVE_PRAYERS.forEach((p) => {
       const cfg = state.alerts[p.key];
       if (!cfg || cfg.mode === 'off') return;
       const tMin = ((ctx.today[p.key] % 1440) + 1440) % 1440;
 
-      if (nowMinInt === tMin) {
+      if (due(tMin)) {
         const key = `${cityNow.dateKey}_${p.key}_exact`;
-        if (lastAlertKeyFired !== key) {
-          lastAlertKeyFired = key;
+        if (!firedAlerts.has(key)) {
+          firedAlerts.add(key);
           if (cfg.mode === 'adhan' || cfg.mode === 'chime') playCallTone(cfg.mode);
           const note = state.autoSilentMin > 0 ? ` Silence phone for ~${state.autoSilentMin} min.` : '';
           showToast(`It is time for ${p.label} (${p.arabic})`, `${formatMinutes(tMin)} in ${getCurrentCityName()}.${note}`, true, key);
         }
       }
 
-      if (cfg.preMin > 0 && nowMinInt === (tMin - cfg.preMin + 1440) % 1440) {
+      if (cfg.preMin > 0 && due((tMin - cfg.preMin + 1440) % 1440)) {
         const key = `${cityNow.dateKey}_${p.key}_pre`;
-        if (lastAlertKeyFired !== key) {
-          lastAlertKeyFired = key;
+        if (!firedAlerts.has(key)) {
+          firedAlerts.add(key);
           if (cfg.mode === 'adhan' || cfg.mode === 'chime') playCallTone('chime');
           showToast(`${p.label} in ${cfg.preMin} minutes`, `Starts at ${formatMinutes(tMin)} in ${getCurrentCityName()}.`, true, key);
         }
       }
 
-      if (p.key === 'fajr' && state.fajrGuard && nowMinInt === (tMin + 5) % 1440) {
+      if (p.key === 'fajr' && state.fajrGuard && due((tMin + 5) % 1440)) {
         const key = `${cityNow.dateKey}_fajr_guard`;
-        if (lastAlertKeyFired !== key) {
-          lastAlertKeyFired = key;
+        if (!firedAlerts.has(key)) {
+          firedAlerts.add(key);
           playCallTone('adhan');
           showToast('Fajr Follow-Up Reminder', `Sunrise is at ${formatMinutes(ctx.today.sunrise)}.`, true, key);
         }
@@ -1057,6 +1118,7 @@
     const ctx = getScheduleContext(cityNow);
     renderHeader();
     if (state.activeTab === 'today' || full) renderTodayTab(cityNow, ctx);
+    if (state.activeTab === 'qibla') renderQiblaTab();
     if (state.activeTab === 'widgets' || full) renderWidgetsTab(cityNow, ctx);
     if (full) {
       renderAlertsTab(ctx);
@@ -1235,30 +1297,58 @@
   });
   document.getElementById('enableCompassBtn').addEventListener('click', async () => {
     if (compassListening) return;
+    let gotReading = false;
     const onOrient = (ev) => {
-      const heading = ev.webkitCompassHeading != null
-        ? ev.webkitCompassHeading
-        : (ev.alpha != null ? (360 - ev.alpha) % 360 : null);
-      if (heading != null && !Number.isNaN(heading)) {
-        state.phoneHeading = heading;
-        renderQiblaTab();
+      let heading = null;
+      if (typeof ev.webkitCompassHeading === 'number') {
+        heading = ev.webkitCompassHeading; // iPhone
+      } else if (ev.absolute && ev.alpha != null) {
+        heading = 360 - ev.alpha; // only north-referenced readings
       }
+      if (heading == null || Number.isNaN(heading)) return;
+      gotReading = true;
+      const screenAngle = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+      heading = fixAngle(heading + screenAngle, 360);
+      const delta = ((heading - state.phoneHeading + 540) % 360) - 180;
+      state.phoneHeading = fixAngle(state.phoneHeading + delta * 0.25, 360);
+      sensorTilted = Math.abs(ev.beta || 0) > 45 || Math.abs(ev.gamma || 0) > 45;
+      renderQiblaTab();
     };
     try {
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-        const perm = await DeviceOrientationEvent.requestPermission();
-        if (perm !== 'granted') {
-          showToast('Compass permission denied', 'Use the slider to test alignment.', false);
+        if (await DeviceOrientationEvent.requestPermission(true) !== 'granted') {
+          showToast('Compass permission denied', 'Use the sun check below.', false);
           return;
         }
       }
-      window.addEventListener('deviceorientation', onOrient, true);
+      const type = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+      window.addEventListener(type, onOrient, true);
       compassListening = true;
       document.getElementById('enableCompassBtn').textContent = 'Sensor Active';
-      showToast('Compass sensor active', 'Rotate your phone flat to face Qibla.', false);
+      showToast('Compass started', 'Hold the phone flat, away from metal. Move it in a figure 8 to calibrate.', false);
+      setTimeout(() => {
+        if (!gotReading) showToast('No compass found', 'This device gives no north reading. Use the sun check below.', false);
+      }, 2500);
     } catch (e) {
-      showToast('Sensor unavailable', 'Use the slider on desktop devices.', false);
+      showToast('Sensor unavailable', 'Use the sun check below.', false);
     }
+  });
+
+  // Tasbih and Qaza
+  document.getElementById('tasbihBtn').addEventListener('click', () => {
+    state.tasbih += 1;
+    if (navigator.vibrate) navigator.vibrate(state.tasbih % 33 === 0 ? 200 : 20);
+    saveState();
+    renderExtras();
+  });
+  document.getElementById('tasbihReset').addEventListener('click', () => { state.tasbih = 0; saveState(); renderExtras(); });
+  document.getElementById('qazaRows').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-qaza]');
+    if (!b) return;
+    const k = b.dataset.qaza;
+    state.qaza[k] = Math.max(0, (state.qaza[k] || 0) + Number(b.dataset.delta));
+    saveState();
+    renderExtras();
   });
 
   // Settings
@@ -1290,6 +1380,7 @@
     state.lat = lat;
     state.lng = lng;
     state.tz = tz;
+    state.zone = null;
     saveState();
     tick(true);
     showToast('Coordinates saved', `Updated for ${state.customCityName} (UTC${tz >= 0 ? '+' : ''}${tz}).`, false);
@@ -1307,6 +1398,7 @@
         state.lat = Number(pos.coords.latitude.toFixed(4));
         state.lng = Number(pos.coords.longitude.toFixed(4));
         state.tz = -new Date().getTimezoneOffset() / 60;
+        state.zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
         saveState();
         tick(true);
         showToast('GPS updated', `${state.lat}°, ${state.lng}°`, false);
@@ -1346,6 +1438,7 @@
   });
 
   document.getElementById('resetAllBtn').addEventListener('click', () => {
+    if (!window.confirm('Reset all settings, streak and Qaza counts?')) return;
     state = clone(DEFAULT_STATE);
     applyAppTheme();
     saveState();

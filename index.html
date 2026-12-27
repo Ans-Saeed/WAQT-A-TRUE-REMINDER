@@ -171,6 +171,16 @@
       </section>
 
       <p id="methodSummaryNote" class="method-note"></p>
+      <section class="card card-pad stack-sm" style="text-align:center">
+        <h2 class="card-title">Tasbih</h2>
+        <button id="tasbihBtn" type="button" class="btn-primary tabular" style="font-size:32px;padding:20px" aria-label="Count one">0</button>
+        <button id="tasbihReset" type="button" class="link-btn">Reset count</button>
+      </section>
+      <section class="card card-pad stack-sm">
+        <h2 class="card-title">Qaza prayers</h2>
+        <p class="card-desc">Add missed prayers with +, tap − when you make one up.</p>
+        <div id="qazaRows"></div>
+      </section>
     </main>
 
     <!-- TAB 2: WIDGET STUDIO -->
@@ -343,6 +353,7 @@
           </div>
         </div>
 
+        <p id="sunHint" class="card-desc"></p>
         <div id="qiblaAlignedBadge" class="align-badge">Rotate phone or drag slider to align</div>
 
         <div class="divider-top" style="text-align:left;display:flex;flex-direction:column;gap:8px">
