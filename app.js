@@ -84,7 +84,8 @@
     installDismissed: false,
     zone: null,
     tasbih: 0,
-    qaza: {}
+    qaza: {},
+    compassOn: false
   };
 
   function clone(obj) {
@@ -433,45 +434,45 @@
 
   // ---------- Respectful Synthesized Audio (Offline Web Audio API) ----------
   let audioCtx = null;
-  function playCallTone(type) {
+  function unlockAudio() {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const now = audioCtx.currentTime;
+      if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+    } catch (e) { /* no audio on this device */ }
+  }
+  ['pointerdown', 'keydown', 'touchend'].forEach((t) => document.addEventListener(t, unlockAudio, true));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && audioCtx) unlockAudio(); });
 
-      const seq = type === 'adhan'
-        ? [
-            { f: 293.66, t: 0.00, d: 0.55, g: 0.12 },
-            { f: 311.13, t: 0.45, d: 0.45, g: 0.09 },
-            { f: 369.99, t: 0.85, d: 0.65, g: 0.13 },
-            { f: 392.00, t: 1.40, d: 0.90, g: 0.14 },
-            { f: 440.00, t: 2.10, d: 1.10, g: 0.10 }
-          ]
-        : [
-            { f: 392.00, t: 0.00, d: 0.60, g: 0.11 },
-            { f: 523.25, t: 0.35, d: 0.90, g: 0.09 }
-          ];
-
-      seq.forEach((n) => {
+  async function playCallTone(type) {
+    unlockAudio();
+    if (!audioCtx) return false;
+    if (audioCtx.state !== 'running') {
+      await Promise.race([audioCtx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 400))]);
+    }
+    if (audioCtx.state !== 'running') return false;
+    const notes = type === 'adhan'
+      ? [[293.66, 0, 0.7], [311.13, 0.6, 0.6], [369.99, 1.15, 0.8], [392, 1.9, 1.1], [440, 2.9, 0.7], [392, 3.5, 1.6]]
+      : [[659.25, 0, 0.8], [880, 0.3, 1.2]];
+    const now = audioCtx.currentTime + 0.05;
+    notes.forEach(([f, t, d]) => {
+      [[1, 0.32], [2, 0.08]].forEach(([mult, level]) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(n.f, now + n.t);
-        gain.gain.setValueAtTime(0.0001, now + n.t);
-        gain.gain.exponentialRampToValueAtTime(n.g, now + n.t + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+        osc.frequency.value = f * mult;
+        gain.gain.setValueAtTime(0.0001, now + t);
+        gain.gain.exponentialRampToValueAtTime(level, now + t + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + t + d);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start(now + n.t);
-        osc.stop(now + n.t + n.d + 0.05);
+        osc.start(now + t);
+        osc.stop(now + t + d + 0.05);
       });
-    } catch (e) {
-      // Ignore audio errors
-    }
+    });
+    return true;
   }
 
   // ---------- Toast & Service Worker Notifications ----------
-  function showToast(title, body, fireSystemNotif, tag) {
+  function showToast(title, body, fireSystemNotif, tag, silent) {
     document.getElementById('toastTitle').textContent = title;
     document.getElementById('toastBody').textContent = body;
     document.getElementById('alertToast').classList.remove('hidden');
@@ -482,11 +483,11 @@
       if (swRegistration && swRegistration.active) {
         swRegistration.active.postMessage({
           type: 'SHOW_NOTIFICATION',
-          payload: { title, body, tag: tag || 'waqt-prayer', url: './index.html#today' }
+          payload: { title, body, tag: tag || 'waqt-prayer', url: './index.html#today', silent: !!silent }
         });
       } else {
         try {
-          new Notification(title, { body, icon: './icons/icon-192.png' });
+          new Notification(title, { body, icon: './icons/icon-192.png', silent: !!silent });
         } catch (e) {
           // Ignore constructor block
         }
@@ -838,17 +839,11 @@
 
     const sn = document.getElementById('widgetSmallCountdown');
     sn.className = `w-card w-sq ${wCls}`;
+    const short = cd.slice(0, state.widgetShowSeconds ? 8 : 5);
     sn.innerHTML = `
-      <div class="row-between" style="font-size:12px">
-        <span class="w-muted">Next Prayer</span>
-        <span class="w-fill" style="width:8px;height:8px;display:inline-block"></span>
-      </div>
-      <div>
-        <div style="font-size:18px;font-weight:700;line-height:1.2">${nextLabel}</div>
-        ${state.widgetShowArabic ? `<div class="w-muted ar" style="font-size:13px">${nextAr}</div>` : ''}
-        <div class="w-accent tabular" style="font-size:15px;font-weight:700;margin-top:3px">${formatMinutes(ctx.nextMin)}</div>
-      </div>
-      <div class="w-muted mono tabular" style="font-size:12px">in ${cd}</div>
+      <div style="font-size:14px;font-weight:700">${nextLabel} ${state.widgetShowArabic ? `<span class="w-muted ar">${nextAr}</span>` : ''}</div>
+      <div><div class="w-big tabular">${short}</div><div class="w-muted" style="font-size:12px">${state.widgetShowSeconds ? 'h:m:s' : 'hours:min'} left</div></div>
+      <div class="w-accent tabular" style="font-weight:700">at ${formatMinutes(ctx.nextMin)}</div>
     `;
 
     const barItems = state.widgetShowSunrise
@@ -878,7 +873,7 @@
           return `
             <div class="w-bar-cell ${isN ? 'w-subtle' : ''}">
               <div class="${isN ? 'w-accent' : 'w-muted'}" style="font-size:12px;font-weight:${isN ? 700 : 500}">${it.l}</div>
-              <div class="tabular" style="font-size:12px;font-weight:650;margin-top:2px">${formatMinutes(ctx.today[it.k], '24')}</div>
+              <div class="tabular" style="font-size:12px;font-weight:650;margin-top:2px">${formatMinutes(ctx.today[it.k]).replace(/ [AP]M/, '')}</div>
             </div>
           `;
         }).join('')}
@@ -899,11 +894,12 @@
           <div class="w-accent" style="font-size:12px;margin-top:3px">Qibla ${Math.round(q.bearing)}° ${q.cardinal}</div>
         </div>
       </div>
+      <div style="margin:4px 0 12px"><div class="w-muted" style="font-size:12px">${nextLabel} in</div><div class="w-big tabular">${cd}</div></div>
       <div style="display:flex;flex-direction:column;gap:4px">
         ${FIVE_PRAYERS.map((p) => {
           const isN = p.key === ctx.nextKey;
           return `
-            <div class="row-between ${isN ? 'w-subtle' : ''}" style="font-size:12px;padding:6px 8px;border-radius:9px">
+            <div class="row-between ${isN ? 'w-subtle' : ''}" style="font-size:13px;padding:6px 8px;border-radius:9px;opacity:${!isN && ctx.nextKey !== 'fajr' && ctx.today[p.key] < cityNow.minutesSinceMidnight ? 0.55 : 1}">
               <span style="font-weight:${isN ? 700 : 500}" class="${isN ? 'w-accent' : ''}">${p.label}${state.widgetShowArabic ? ` <span class="w-muted ar">${p.arabic}</span>` : ''}</span>
               <span class="tabular ${isN ? 'w-accent' : ''}" style="font-weight:650">${formatMinutes(ctx.today[p.key])}</span>
             </div>
@@ -1089,7 +1085,7 @@
           firedAlerts.add(key);
           if (cfg.mode === 'adhan' || cfg.mode === 'chime') playCallTone(cfg.mode);
           const note = state.autoSilentMin > 0 ? ` Silence phone for ~${state.autoSilentMin} min.` : '';
-          showToast(`It is time for ${p.label} (${p.arabic})`, `${formatMinutes(tMin)} in ${getCurrentCityName()}.${note}`, true, key);
+          showToast(`It is time for ${p.label} (${p.arabic})`, `${formatMinutes(tMin)} in ${getCurrentCityName()}.${note}`, true, key, cfg.mode === 'silent');
         }
       }
 
@@ -1098,7 +1094,7 @@
         if (!firedAlerts.has(key)) {
           firedAlerts.add(key);
           if (cfg.mode === 'adhan' || cfg.mode === 'chime') playCallTone('chime');
-          showToast(`${p.label} in ${cfg.preMin} minutes`, `Starts at ${formatMinutes(tMin)} in ${getCurrentCityName()}.`, true, key);
+          showToast(`${p.label} in ${cfg.preMin} minutes`, `Starts at ${formatMinutes(tMin)} in ${getCurrentCityName()}.`, true, key, cfg.mode === 'silent');
         }
       }
 
@@ -1106,7 +1102,7 @@
         const key = `${cityNow.dateKey}_fajr_guard`;
         if (!firedAlerts.has(key)) {
           firedAlerts.add(key);
-          playCallTone('adhan');
+          if (cfg.mode !== 'silent') playCallTone('adhan');
           showToast('Fajr Follow-Up Reminder', `Sunrise is at ${formatMinutes(ctx.today.sunrise)}.`, true, key);
         }
       }
@@ -1228,6 +1224,24 @@
     }
   });
 
+  // Tap a widget to show it full screen and keep the screen awake
+  let wakeLock = null;
+  async function toggleFull(card) {
+    const open = !card.hasAttribute('data-full');
+    document.querySelectorAll('.w-card[data-full]').forEach((c) => c.removeAttribute('data-full'));
+    if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+    if (!open) return;
+    card.setAttribute('data-full', '');
+    try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { /* not supported */ }
+  }
+  ['widgetLockPreview', 'widgetSmallClock', 'widgetSmallCountdown', 'widgetMediumBar', 'widgetLargeCard'].forEach((id) => {
+    const card = document.getElementById(id);
+    card.tabIndex = 0;
+    card.addEventListener('click', () => toggleFull(card));
+    card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'Escape') toggleFull(card); });
+  });
+  window.addEventListener('hashchange', () => { const c = document.querySelector('.w-card[data-full]'); if (c) toggleFull(c); });
+
   // Alerts
   document.getElementById('enableNotifBtn').addEventListener('click', async () => {
     if (typeof Notification === 'undefined') {
@@ -1248,8 +1262,7 @@
   });
 
   document.getElementById('testAdhanSoundBtn').addEventListener('click', () => {
-    playCallTone('adhan');
-    showToast('Playing call preview', 'Gentle synthesized Hijaz tone (100% offline).', false);
+    playCallTone('adhan').then((ok) => showToast(ok ? 'Playing call preview' : 'Sound is blocked', ok ? 'No sound? Raise media volume and turn off silent mode.' : 'Tap the button once more.', false));
   });
 
   document.getElementById('testNotifBtn').addEventListener('click', () => {
@@ -1295,8 +1308,8 @@
     state.phoneHeading = Math.round(computeQibla(state.lat, state.lng).bearing);
     renderQiblaTab();
   });
-  document.getElementById('enableCompassBtn').addEventListener('click', async () => {
-    if (compassListening) return;
+  async function startCompass(auto) {
+    if (compassListening) return true;
     let gotReading = false;
     const onOrient = (ev) => {
       let heading = null;
@@ -1317,22 +1330,27 @@
     try {
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         if (await DeviceOrientationEvent.requestPermission(true) !== 'granted') {
-          showToast('Compass permission denied', 'Use the sun check below.', false);
-          return;
+          if (!auto) showToast('Compass permission denied', 'Use the sun check below.', false);
+          return false;
         }
       }
       const type = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
       window.addEventListener(type, onOrient, true);
       compassListening = true;
       document.getElementById('enableCompassBtn').textContent = 'Sensor Active';
-      showToast('Compass started', 'Hold the phone flat, away from metal. Move it in a figure 8 to calibrate.', false);
+      state.compassOn = true;
+      saveState();
+      if (!auto) showToast('Compass started', 'Hold the phone flat, away from metal. It will now start by itself.', false);
       setTimeout(() => {
         if (!gotReading) showToast('No compass found', 'This device gives no north reading. Use the sun check below.', false);
       }, 2500);
     } catch (e) {
-      showToast('Sensor unavailable', 'Use the sun check below.', false);
+      if (!auto) showToast('Sensor unavailable', 'Use the sun check below.', false);
+      return false;
     }
-  });
+    return true;
+  }
+  document.getElementById('enableCompassBtn').addEventListener('click', () => startCompass(false));
 
   // Tasbih and Qaza
   document.getElementById('tasbihBtn').addEventListener('click', () => {
@@ -1521,4 +1539,8 @@
   populateSettingsControls();
   tick(true);
   setInterval(() => tick(false), 1000);
+  if (state.compassOn) {
+    // iPhone only allows this after a tap, so retry on the first one
+    startCompass(true).then((ok) => { if (!ok) document.addEventListener('click', () => startCompass(true), { once: true }); });
+  }
 })();

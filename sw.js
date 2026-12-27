@@ -1,5 +1,5 @@
 /* Waqt Offline Service Worker */
-const CACHE_NAME = 'waqt-pwa-v1.2.0';
+const CACHE_NAME = 'waqt-pwa-v1.3.0';
 const APP_SHELL = [
   './',
   './index.html',
@@ -100,13 +100,14 @@ self.addEventListener('message', (event) => {
     self.skipWaiting();
   }
   if (event.data.type === 'SHOW_NOTIFICATION') {
-    const { title, body, tag, url } = event.data.payload || {};
+    const { title, body, tag, url, silent } = event.data.payload || {};
     self.registration.showNotification(title || 'Waqt Prayer Alert', {
       body: body || '',
       tag: tag || 'waqt-prayer',
       icon: './icons/icon-192.png',
       badge: './icons/icon-192.png',
-      vibrate: [200, 120, 200],
+      silent: !!silent,
+      ...(silent ? {} : { vibrate: [200, 120, 200] }),
       renotify: true,
       data: { url: url || './index.html#today' }
     });
