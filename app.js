@@ -128,17 +128,47 @@
   }
 
   // ---------- App Theme ----------
+  function getEffectiveTheme() {
+    if (state.appTheme === 'light' || state.appTheme === 'dark') return state.appTheme;
+    return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+
   function applyAppTheme() {
     const root = document.documentElement;
     const meta = document.getElementById('metaThemeColor');
+    const effective = getEffectiveTheme();
+
     if (state.appTheme === 'light' || state.appTheme === 'dark') {
       root.setAttribute('data-theme', state.appTheme);
-      if (meta) meta.setAttribute('content', state.appTheme === 'dark' ? '#0b1412' : '#0b4f41');
     } else {
       root.removeAttribute('data-theme');
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (meta) meta.setAttribute('content', prefersDark ? '#0b1412' : '#0b4f41');
     }
+    if (meta) meta.setAttribute('content', effective === 'dark' ? '#0b1412' : '#0b4f41');
+
+    const sun = document.getElementById('themeIconSun');
+    const moon = document.getElementById('themeIconMoon');
+    const btn = document.getElementById('headerThemeBtn');
+    if (sun && moon) {
+      sun.classList.toggle('hidden', effective !== 'dark');
+      moon.classList.toggle('hidden', effective === 'dark');
+    }
+    if (btn) {
+      const label = effective === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+    }
+    document.querySelectorAll('.theme-mode-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.themeChoice === state.appTheme);
+    });
+  }
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onSchemeChange = () => {
+      if (state.appTheme === 'auto') applyAppTheme();
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onSchemeChange);
+    else if (mq.addListener) mq.addListener(onSchemeChange);
   }
 
   // ---------- Astronomical Prayer Time Engine ----------
@@ -954,7 +984,9 @@
     document.getElementById('methodSelect').value = state.method;
     document.getElementById('asrMethodSelect').value = state.asrMethod;
     document.getElementById('timeFormatSelect').value = state.timeFormat;
-    document.getElementById('appThemeSelect').value = state.appTheme;
+    document.querySelectorAll('.theme-mode-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.themeChoice === state.appTheme);
+    });
     document.getElementById('hijriOffsetVal').textContent = `${state.hijriOffset > 0 ? '+' : ''}${state.hijriOffset}d`;
 
     document.getElementById('offsetRows').innerHTML = FIVE_PRAYERS.map((p) => {
@@ -1287,10 +1319,18 @@
   document.getElementById('methodSelect').addEventListener('change', (e) => { state.method = e.target.value; saveState(); tick(true); });
   document.getElementById('asrMethodSelect').addEventListener('change', (e) => { state.asrMethod = e.target.value; saveState(); tick(true); });
   document.getElementById('timeFormatSelect').addEventListener('change', (e) => { state.timeFormat = e.target.value; saveState(); tick(true); });
-  document.getElementById('appThemeSelect').addEventListener('change', (e) => {
-    state.appTheme = e.target.value;
+  document.getElementById('headerThemeBtn').addEventListener('click', () => {
+    const next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+    state.appTheme = next;
     applyAppTheme();
     saveState();
+  });
+  document.querySelectorAll('.theme-mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.appTheme = btn.dataset.themeChoice;
+      applyAppTheme();
+      saveState();
+    });
   });
 
   document.getElementById('hijriMinusBtn').addEventListener('click', () => { state.hijriOffset = Math.max(-2, state.hijriOffset - 1); saveState(); tick(true); });

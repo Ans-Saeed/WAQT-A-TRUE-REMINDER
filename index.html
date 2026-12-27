@@ -72,6 +72,10 @@
       </div>
 
       <div class="header-actions">
+        <button id="headerThemeBtn" type="button" class="icon-pill-btn" aria-label="Toggle dark or light mode" title="Switch theme">
+          <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
         <button id="headerLocationBtn" type="button" class="pill-btn">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
           <span id="headerCityLabel">Karachi</span>
@@ -424,16 +428,16 @@
             </select>
           </div>
         </div>
-        <div class="row-between divider-top" style="margin-top:2px">
+        <div class="row-between divider-top" style="margin-top:2px;flex-wrap:wrap">
           <div>
             <div style="font-size:13px;font-weight:550">App Appearance</div>
-            <div class="card-desc">Follow system or lock Light / Dark</div>
+            <div class="card-desc">System, Light, or Dark mode</div>
           </div>
-          <select id="appThemeSelect" class="select" style="width:auto">
-            <option value="auto">System</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
+          <div class="segmented" role="group" aria-label="App theme mode">
+            <button type="button" data-theme-choice="auto" class="theme-mode-btn">System</button>
+            <button type="button" data-theme-choice="light" class="theme-mode-btn">Light</button>
+            <button type="button" data-theme-choice="dark" class="theme-mode-btn">Dark</button>
+          </div>
         </div>
         <div class="row-between divider-top" style="margin-top:2px">
           <div>
