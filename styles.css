@@ -687,3 +687,23 @@ button { cursor: pointer; }
 .ramadan th, .ramadan td { text-align: left; padding: 6px 4px; border-bottom: 1px solid rgba(128,128,128,0.25); }
 .dua-ar { font-size: 24px; line-height: 2; text-align: right; }
 .dua-ur { font-size: 16px; line-height: 2; text-align: right; }
+
+select, input, .select, .input { color: var(--text); background-color: var(--surface); }
+option { color: var(--text); background-color: var(--surface); }
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+select:disabled, input:disabled, button:disabled { opacity: 0.6; }
+.alert-controls { flex-wrap: wrap; justify-content: flex-end; }
+.clock-meta { gap: 2px; justify-content: center; }
+.clock-sec { order: 2; font-size: 11px; }
+.clock-sec::before { content: ':'; }
+.progress-track { height: 4px; }
+.check-btn.done { box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25); }
+.dua-ar { line-height: 1.8; }
+.dua-ur { line-height: 1.85; }
+#duaDaily { border: 1px solid var(--primary); border-radius: 12px; padding: 12px; }
+#duaList .card { border: 1px solid var(--border); }
+.status-banner { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 12px; margin: 0; }
+.history-week { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 12px; }
+.history-week span { display: block; color: var(--text-muted); }
+.app-header { min-height: 56px; }

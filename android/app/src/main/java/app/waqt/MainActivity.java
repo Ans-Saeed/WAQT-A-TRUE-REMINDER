@@ -27,6 +27,13 @@ public class MainActivity extends Activity {
       @JavascriptInterface public void schedule(String json) { Alarm.save(getApplicationContext(), json); }
       @JavascriptInterface public int getCount() { return getSharedPreferences("waqt", 0).getInt("count", 0); }
       @JavascriptInterface public void setCount(int n) { getSharedPreferences("waqt", 0).edit().putInt("count", n).apply(); TasbihWidget.draw(getApplicationContext()); }
+      @JavascriptInterface public String status() {
+        boolean notes = getSystemService(android.app.NotificationManager.class).areNotificationsEnabled();
+        boolean exact = Build.VERSION.SDK_INT < 31 || getSystemService(android.app.AlarmManager.class).canScheduleExactAlarms();
+        android.media.AudioManager a = getSystemService(android.media.AudioManager.class);
+        int vol = 100 * a.getStreamVolume(android.media.AudioManager.STREAM_ALARM) / a.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM);
+        return "Notifications: " + (notes ? "on" : "OFF") + ". Exact alarms: " + (exact ? "on" : "OFF") + ". Phone alarm volume: " + vol + "%.";
+      }
       @JavascriptInterface public void test() { startForegroundService(new Intent(MainActivity.this, Player.class).putExtra("title", "Adhan test")); }
       @JavascriptInterface public void stop() { stopService(new Intent(MainActivity.this, Player.class)); }
       @JavascriptInterface public void pickSound() {

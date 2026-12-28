@@ -85,6 +85,9 @@
     zone: null,
     tasbih: 0,
     qaza: {},
+    volume: 100,
+    fade: false,
+    places: [],
     adhanSound: 'melodic',
     compassOn: false
   };
@@ -347,14 +350,15 @@
     return `${days[cityNow.dateObj.getDay()]}, ${cityNow.d} ${months[cityNow.m - 1]} ${cityNow.y}`;
   }
 
+  const HIJRI_MONTHS = ['Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Jumada al-Ula', 'Jumada al-Akhirah', 'Rajab', 'Shaban', 'Ramadan', 'Shawwal', 'Dhu al-Qadah', 'Dhu al-Hijjah'];
   function getHijriLabel(cityNow) {
     const adj = new Date(cityNow.dateObj.getTime() + state.hijriOffset * 86400000);
     try {
-      return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      }).format(adj);
+      // Numbers only: some Android WebViews print Gregorian month names and "BC"
+      const parts = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(adj);
+      const get = (t) => parseInt((parts.find((p) => p.type === t || (t === 'year' && p.type === 'relatedYear')) || {}).value, 10);
+      if (!(get('year') < 1700)) throw new Error('Hijri calendar unsupported');
+      return `${get('day')} ${HIJRI_MONTHS[get('month') - 1]} ${get('year')} AH`;
     } catch (e) {
       const jd = Math.floor(julianDate(adj.getFullYear(), adj.getMonth() + 1, adj.getDate()) + 0.5);
       const l = jd - 1948440 + 10632;
@@ -447,10 +451,11 @@
   // Real adhan recording (CC0, Wikimedia Commons: "Beautiful adhan.ogg" by Adam-synagda)
   const SOUNDS = { melodic: 'Beautiful_adhan.ogg', spoken: 'Adhan_wiki.oga', azan: 'Azan.ogg' };
   const adhanAudio = new Audio();
-  async function playCallTone(type) {
+  async function playCallTone(type, sound) {
     unlockAudio();
     if (type === 'adhan') {
-      try { adhanAudio.src = 'https://commons.wikimedia.org/wiki/Special:FilePath/' + (SOUNDS[state.adhanSound] || SOUNDS.melodic); await adhanAudio.play(); return true; } catch (e) { /* offline or unsupported: use tone */ }
+      try { adhanAudio.src = 'https://commons.wikimedia.org/wiki/Special:FilePath/' + (SOUNDS[sound || state.adhanSound] || SOUNDS.melodic);
+        adhanAudio.volume = state.volume / 100; await adhanAudio.play(); return true; } catch (e) { /* offline or unsupported: use tone */ }
     }
     if (!audioCtx) return false;
     if (audioCtx.state !== 'running') {
@@ -807,6 +812,9 @@
             <select class="select" data-alert-mode="${p.key}">
               ${ALERT_MODES.map((m) => `<option value="${m.id}" ${cfg.mode === m.id ? 'selected' : ''}>${m.label}</option>`).join('')}
             </select>
+            <select class="select" data-alert-sound="${p.key}" aria-label="${p.label} adhan sound">
+              ${[['', 'Default sound'], ['melodic', 'Melodic'], ['spoken', 'Spoken'], ['azan', 'Azan']].map(([v, l]) => `<option value="${v}" ${(cfg.sound || '') === v ? 'selected' : ''}>${l}</option>`).join('')}
+            </select>
             <select class="select" data-alert-pre="${p.key}" title="Pre-prayer reminder">
               <option value="0" ${cfg.preMin === 0 ? 'selected' : ''}>At time</option>
               <option value="5" ${cfg.preMin === 5 ? 'selected' : ''}>5m before</option>
@@ -847,7 +855,46 @@
   function writeNativeCount() { if (window.WaqtAndroid) window.WaqtAndroid.setCount(state.tasbih); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderExtras(); });
 
+  function renderHistory() {
+    const done = (i) => {
+      const d = new Date(getCityNow().dateObj.getTime() - i * 86400000);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const map = state.prayedByDate[key] || {};
+      return { day: d.toLocaleDateString('en-GB', { weekday: 'short' }), n: FIVE_PRAYERS.filter((p) => map[p.key]).length };
+    };
+    const last30 = Array.from({ length: 30 }, (_, i) => done(i));
+    const week = last30.slice(0, 7).reverse();
+    const sum = (a) => a.reduce((t, x) => t + x.n, 0);
+    document.getElementById('historyBody').innerHTML = `<div class="history-week">${week.map((x) => `<div><b>${x.n}/5</b><span>${x.day}</span></div>`).join('')}</div>
+      <p class="card-desc">Last 7 days: ${sum(week)} of 35. Last 30 days: ${sum(last30)} of 150.</p>`;
+  }
+
+  function renderPlaces() {
+    const el = document.getElementById('placeRows');
+    el.replaceChildren(...state.places.map((pl, i) => {
+      const row = document.createElement('div');
+      row.className = 'btn-grid-2';
+      [[pl.name, 'use'], ['Remove', 'del']].forEach(([text, act]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = act === 'use' ? 'btn-secondary' : 'link-btn';
+        b.textContent = text;
+        b.dataset.place = i;
+        b.dataset.act = act;
+        row.append(b);
+      });
+      return row;
+    }));
+  }
+
+  function soundStatus() {
+    if (window.WaqtAndroid) return window.WaqtAndroid.status();
+    const n = typeof Notification === 'undefined' ? 'not supported' : Notification.permission;
+    return `Notifications: ${n}. Web alerts work only while Waqt is open.`;
+  }
+
   function renderExtras() {
+    renderHistory();
     readNativeCount();
     renderRamadan();
     document.getElementById('tasbihBtn').textContent = state.tasbih;
@@ -1033,7 +1080,7 @@
       FIVE_PRAYERS.forEach((p) => {
         const cfg = state.alerts[p.key] || { mode: 'adhan', preMin: 10 };
         const t = Date.UTC(y, m - 1, d, 0, times[p.key]) - tz * 3600000;
-        events.push({ t, prayer: p.label, title: `It is time for ${p.label}`, mode: cfg.mode });
+        events.push({ t, prayer: p.label, title: `It is time for ${p.label}`, mode: cfg.mode, sound: cfg.sound || '' });
         if (cfg.mode === 'off') return;
         const soft = cfg.mode === 'silent' ? 'silent' : 'chime';
         if (cfg.preMin > 0) events.push({ t: t - cfg.preMin * 60000, title: `${p.label} in ${cfg.preMin} minutes`, mode: soft });
@@ -1041,7 +1088,7 @@
       });
     }
     events.sort((a, b) => a.t - b.t);
-    window.WaqtAndroid.schedule(JSON.stringify({ events, sound: state.adhanSound }));
+    window.WaqtAndroid.schedule(JSON.stringify({ events, sound: state.adhanSound, volume: state.volume, fade: state.fade }));
   }
 
   function tick(full) {
@@ -1101,6 +1148,14 @@
     tick(false);
   });
 
+  document.getElementById('alertRows').addEventListener('change', (e) => {
+    const k = e.target.dataset.alertSound;
+    if (!k) return;
+    state.alerts[k] = { ...state.alerts[k], sound: e.target.value };
+    saveState();
+    syncNative();
+  });
+
   document.getElementById('prayerList').addEventListener('click', (e) => {
     const checkBtn = e.target.closest('[data-pray-check]');
     if (checkBtn) {
@@ -1108,6 +1163,7 @@
       const { dateKey } = getCityNow();
       if (!state.prayedByDate[dateKey]) state.prayedByDate[dateKey] = {};
       state.prayedByDate[dateKey][pKey] = !state.prayedByDate[dateKey][pKey];
+      setTimeout(renderHistory, 0);
       saveState();
       tick(false);
       return;
@@ -1143,6 +1199,38 @@
     }
   });
 
+  const PLACE_KEYS = ['cityId', 'lat', 'lng', 'tz', 'zone', 'offsets', 'method', 'asrMethod'];
+  document.getElementById('savePlaceBtn').addEventListener('click', () => {
+    const input = document.getElementById('placeName');
+    const name = input.value.trim();
+    if (!name) return showToast('Name this place', 'For example Home, Work or Masjid.', false);
+    const others = state.places.filter((p) => p.name !== name);
+    if (others.length >= 3) return showToast('Three places maximum', 'Remove one first.', false);
+    const place = { name };
+    PLACE_KEYS.forEach((k) => { place[k] = clone(state[k] === undefined ? null : state[k]); });
+    state.places = [...others, place];
+    input.value = '';
+    saveState();
+    renderPlaces();
+  });
+  document.getElementById('placeRows').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-place]');
+    if (!b) return;
+    const i = Number(b.dataset.place);
+    if (b.dataset.act === 'del') state.places.splice(i, 1);
+    else PLACE_KEYS.forEach((k) => { state[k] = clone(state.places[i][k]); });
+    saveState();
+    renderPlaces();
+    tick(true);
+  });
+  renderPlaces();
+  const vol = document.getElementById('volumeRange');
+  const fade = document.getElementById('fadeToggle');
+  vol.value = state.volume;
+  fade.checked = state.fade;
+  const soundPrefs = () => { state.volume = Number(vol.value); state.fade = fade.checked; saveState(); syncNative(); };
+  vol.addEventListener('change', soundPrefs);
+  fade.addEventListener('change', soundPrefs);
   const soundSel = document.getElementById('adhanSoundSel');
   if (window.WaqtAndroid) soundSel.add(new Option('My own file (from phone)', 'custom'));
   soundSel.value = state.adhanSound;
@@ -1157,6 +1245,7 @@
     if (window.WaqtAndroid) window.WaqtAndroid.stop();
   });
   document.getElementById('testAdhanSoundBtn').addEventListener('click', () => {
+    document.getElementById('soundStatus').textContent = soundStatus();
     if (window.WaqtAndroid) { syncNative(); window.WaqtAndroid.test(); return; }
     playCallTone('adhan').then((ok) => showToast(ok ? 'Playing call preview' : 'Sound is blocked', ok ? 'No sound? Raise media volume and turn off silent mode.' : 'Tap the button once more.', false));
   });

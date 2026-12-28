@@ -35,7 +35,7 @@ public class Alarm extends BroadcastReceiver {
     for (int i = 0; i < all.length(); i++) {
       JSONObject e = all.optJSONObject(i);
       if (e.optLong("t") <= System.currentTimeMillis() + 1000) continue;
-      Intent in = new Intent(c, Alarm.class).setAction("fire").putExtra("title", e.optString("title")).putExtra("mode", e.optString("mode"));
+      Intent in = new Intent(c, Alarm.class).setAction("fire").putExtra("title", e.optString("title")).putExtra("mode", e.optString("mode")).putExtra("sound", e.optString("sound"));
       PendingIntent pi = PendingIntent.getBroadcast(c, 1, in, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
       try { am.setAlarmClock(new AlarmManager.AlarmClockInfo(e.optLong("t"), open(c)), pi); }
       catch (SecurityException x) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, e.optLong("t"), pi); }
@@ -48,7 +48,7 @@ public class Alarm extends BroadcastReceiver {
     if ("fire".equals(in.getAction()) && !"off".equals(mode)) {
       String title = in.getStringExtra("title");
       if ("adhan".equals(mode)) {
-        try { c.startForegroundService(new Intent(c, Player.class).putExtra("title", title)); }
+        try { c.startForegroundService(new Intent(c, Player.class).putExtra("title", title).putExtra("sound", in.getStringExtra("sound"))); }
         catch (Exception x) { notifyPlain(c, title, "chime"); }
       } else notifyPlain(c, title, mode);
     }

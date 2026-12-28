@@ -10,6 +10,9 @@ import org.json.JSONObject;
 /** Plays the adhan itself, so it does not depend on notification sound settings. */
 public class Player extends Service {
   private MediaPlayer mp;
+  private float volume = 1f;
+  private boolean fade;
+  private final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
 
   @Override public IBinder onBind(Intent i) { return null; }
 
@@ -26,7 +29,14 @@ public class Player extends Service {
     release();
     SharedPreferences p = getSharedPreferences("waqt", 0);
     String sound = "melodic";
-    try { sound = new JSONObject(p.getString("data", "{}")).optString("sound", sound); } catch (Exception e) { }
+    try {
+      JSONObject d = new JSONObject(p.getString("data", "{}"));
+      sound = d.optString("sound", sound);
+      volume = d.optInt("volume", 100) / 100f;
+      fade = d.optBoolean("fade");
+    } catch (Exception e) { }
+    String own1 = in.getStringExtra("sound");
+    if (own1 != null && !own1.isEmpty()) sound = own1;
     int res = "spoken".equals(sound) ? R.raw.spoken : "azan".equals(sound) ? R.raw.azan : R.raw.melodic;
     Uri own = "custom".equals(sound) && p.contains("custom") ? Uri.parse(p.getString("custom", "")) : null;
     if (own == null || !play(own)) play(Uri.parse("android.resource://" + getPackageName() + "/" + res));
@@ -42,12 +52,18 @@ public class Player extends Service {
       mp.setDataSource(this, uri);
       mp.setOnCompletionListener(m -> { stopForeground(STOP_FOREGROUND_DETACH); stopSelf(); });
       mp.prepare();
+      float start = fade ? volume * 0.1f : volume;
+      mp.setVolume(start, start);
       mp.start();
+      if (fade) for (int i = 1; i <= 20; i++) {
+        float v = volume * (0.1f + 0.9f * i / 20f);
+        handler.postDelayed(() -> { if (mp != null) mp.setVolume(v, v); }, i * 500L);
+      }
       return true;
     } catch (Exception e) { return false; }
   }
 
-  private void release() { if (mp != null) { mp.release(); mp = null; } }
+  private void release() { handler.removeCallbacksAndMessages(null); if (mp != null) { mp.release(); mp = null; } }
 
   @Override public void onDestroy() { release(); }
 }

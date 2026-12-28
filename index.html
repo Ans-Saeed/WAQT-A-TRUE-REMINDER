@@ -171,6 +171,7 @@
       </section>
 
       <p id="methodSummaryNote" class="method-note"></p>
+      <section class="card card-pad stack-sm"><h2 class="card-title">Prayer history</h2><div id="historyBody"></div></section>
       <details class="card card-pad">
         <summary class="card-title" id="ramadanTitle" style="cursor:pointer">Ramadan calendar</summary>
         <p class="card-desc">Dates depend on moon sighting. Adjust the Hijri offset in Settings if needed.</p>
@@ -206,6 +207,10 @@
           <button id="enableNotifBtn" type="button" class="btn-primary">Enable Alerts</button>
         </div>
 
+        <p id="soundStatus" class="status-banner">Tap the preview button to check sound and notifications.</p>
+        <label class="card-desc" for="volumeRange">Adhan volume</label>
+        <input id="volumeRange" type="range" min="20" max="100" class="range-input">
+        <label class="card-desc"><input id="fadeToggle" type="checkbox"> Fade in gently</label>
         <label class="card-desc" for="adhanSoundSel">Adhan sound</label>
         <select id="adhanSoundSel" style="width:100%;padding:10px;border-radius:10px">
           <option value="melodic">Melodic adhan</option>
@@ -322,12 +327,13 @@
           </div>
         </div>
 
+        <p class="card-desc">For a steadier compass, move the phone in a figure 8, away from magnets and metal covers.</p>
         <p id="sunHint" class="card-desc"></p>
         <div id="qiblaAlignedBadge" class="align-badge">Rotate phone or drag slider to align</div>
 
         <div class="divider-top" style="text-align:left;display:flex;flex-direction:column;gap:8px">
           <div class="row-between" style="font-size:12px">
-            <label for="headingSlider" style="color:var(--text-muted);font-weight:550">Simulate Phone Heading</label>
+            <label for="headingSlider" style="color:var(--text-muted);font-weight:550">Preview only: simulate heading (not your live compass)</label>
             <span id="headingValueText" class="mono tabular">0° N</span>
           </div>
           <input id="headingSlider" type="range" min="0" max="359" value="0" class="range-input" />
@@ -441,6 +447,8 @@
         <div id="offsetRows"></div>
       </section>
 
+      <div class="stack-sm"><h2 class="card-title">Saved places</h2><p class="card-desc">Save the current location, method and offsets (up to 3).</p>
+        <input id="placeName" class="input" maxlength="20" placeholder="Home, Work or Masjid"><button id="savePlaceBtn" type="button" class="btn-secondary btn-full">Save current place</button><div id="placeRows" class="stack-sm"></div></div>
       <button id="resetAllBtn" type="button" class="btn-secondary btn-full">Reset All Settings to Default</button>
     </main>
   </div>
