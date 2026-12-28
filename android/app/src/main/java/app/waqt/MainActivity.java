@@ -25,6 +25,8 @@ public class MainActivity extends Activity {
     });
     web.addJavascriptInterface(new Object() {
       @JavascriptInterface public void schedule(String json) { Alarm.save(getApplicationContext(), json); }
+      @JavascriptInterface public int getCount() { return getSharedPreferences("waqt", 0).getInt("count", 0); }
+      @JavascriptInterface public void setCount(int n) { getSharedPreferences("waqt", 0).edit().putInt("count", n).apply(); TasbihWidget.draw(getApplicationContext()); }
       @JavascriptInterface public void test() { startForegroundService(new Intent(MainActivity.this, Player.class).putExtra("title", "Adhan test")); }
       @JavascriptInterface public void stop() { stopService(new Intent(MainActivity.this, Player.class)); }
       @JavascriptInterface public void pickSound() {

@@ -685,3 +685,5 @@ button { cursor: pointer; }
 .w-card[data-full] { position: fixed; inset: 0; z-index: 1000; margin: 0; border-radius: 0; overflow: auto; display: flex; flex-direction: column; justify-content: center; zoom: 1.3; padding: 20px; }
 .ramadan { width: 100%; border-collapse: collapse; font-size: 13px; }
 .ramadan th, .ramadan td { text-align: left; padding: 6px 4px; border-bottom: 1px solid rgba(128,128,128,0.25); }
+.dua-ar { font-size: 24px; line-height: 2; text-align: right; }
+.dua-ur { font-size: 16px; line-height: 2; text-align: right; }

@@ -23,10 +23,15 @@ public class Widget extends AppWidgetProvider {
     }
     RemoteViews big = new RemoteViews(c.getPackageName(), R.layout.widget);
     RemoteViews small = new RemoteViews(c.getPackageName(), R.layout.small);
-    for (RemoteViews v : new RemoteViews[]{big, small}) {
+    RemoteViews clockV = new RemoteViews(c.getPackageName(), R.layout.clock);
+    RemoteViews strip = new RemoteViews(c.getPackageName(), R.layout.strip);
+    RemoteViews bar = new RemoteViews(c.getPackageName(), R.layout.bar);
+    for (RemoteViews v : new RemoteViews[]{bar, clockV}) v.setOnClickPendingIntent(R.id.root, Alarm.open(c));
+    if (next != null) clockV.setTextViewText(R.id.next, next.optString("prayer") + " " + DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date(next.optLong("t"))));
+    for (RemoteViews v : new RemoteViews[]{big, small, strip}) {
       v.setOnClickPendingIntent(R.id.root, Alarm.open(c));
       if (next == null) { v.setTextViewText(R.id.next, "Open Waqt to load times"); continue; }
-      v.setTextViewText(R.id.next, next.optString("prayer") + (v == big ? " in" : ""));
+      v.setTextViewText(R.id.next, next.optString("prayer") + (v == big ? " in" : v == strip ? " " + DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date(next.optLong("t"))) : ""));
       v.setChronometer(R.id.left, SystemClock.elapsedRealtime() + next.optLong("t") - now, null, true);
       v.setChronometerCountDown(R.id.left, true);
     }
@@ -49,11 +54,19 @@ public class Widget extends AppWidgetProvider {
         big.setTextViewText(time[n], clock.format(at));
         big.setTextColor(name[n], isNext ? 0xFF6EE7B7 : 0xFFF0FDF8);
         big.setInt(row[n], "setBackgroundResource", isNext ? R.drawable.hl : 0);
+        bar.setTextViewText(name[n], e.optString("prayer"));
+        bar.setTextViewText(time[n], clock.format(at).replaceAll("(?i)\\s?[ap]m", ""));
+        bar.setTextColor(time[n], isNext ? 0xFF6EE7B7 : 0xFFF0FDF8);
+        bar.setInt(row[n], "setBackgroundResource", isNext ? R.drawable.hl : 0);
         n++;
       }
     }
     AppWidgetManager m = AppWidgetManager.getInstance(c);
     m.updateAppWidget(new ComponentName(c, Widget.class), big);
     m.updateAppWidget(new ComponentName(c, SmallWidget.class), small);
+    m.updateAppWidget(new ComponentName(c, ClockWidget.class), clockV);
+    m.updateAppWidget(new ComponentName(c, StripWidget.class), strip);
+    m.updateAppWidget(new ComponentName(c, BarWidget.class), bar);
+    TasbihWidget.draw(c);
   }
 }

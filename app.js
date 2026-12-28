@@ -4,7 +4,7 @@
   // ---------- Constants & Data ----------
   const KAABA = { lat: 21.4225, lng: 39.8262 };
   const STORAGE_KEY = 'waqt_pwa_state_v1';
-  const VALID_TABS = ['today', 'widgets', 'alerts', 'qibla', 'settings'];
+  const VALID_TABS = ['today', 'duas', 'alerts', 'qibla', 'settings'];
 
   const CITIES = [
     // Pakistan
@@ -779,142 +779,15 @@
       `${m.name} · Fajr ${m.fajr}° / Isha ${ishaNote} · ${state.asrMethod === 'hanafi' ? 'Hanafi' : "Shafi'i"} Asr`;
   }
 
-  function renderWidgetsTab(cityNow, ctx) {
-    const theme = state.widgetTheme || 'emerald';
-    const wCls = `w-${theme}`;
-    document.getElementById('widgetShowcaseBg').className = `wallpaper wallpaper-${theme}`;
-
-    const labelCol = theme === 'sand' ? '#3d301e' : (theme === 'auto' ? 'var(--text)' : '#e5e7eb');
-    ['widgetLabelLock', 'widgetLabelSmall', 'widgetLabelMedium', 'widgetLabelLarge'].forEach((id) => {
-      document.getElementById(id).style.color = labelCol;
-    });
-
-    document.querySelectorAll('.swatch-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.widgetTheme === theme);
-    });
-    document.getElementById('widgetShowArabic').checked = state.widgetShowArabic;
-    document.getElementById('widgetShowSunrise').checked = state.widgetShowSunrise;
-    document.getElementById('widgetShowSeconds').checked = state.widgetShowSeconds;
-
-    const mmStr = String(cityNow.mm).padStart(2, '0');
-    const ssStr = String(cityNow.ss).padStart(2, '0');
-    const h12 = cityNow.hh % 12 || 12;
-    const ap = cityNow.hh >= 12 ? 'PM' : 'AM';
-    const clockStr = state.timeFormat === '24'
-      ? `${String(cityNow.hh).padStart(2, '0')}:${mmStr}${state.widgetShowSeconds ? ':' + ssStr : ''}`
-      : `${h12}:${mmStr}${state.widgetShowSeconds ? ':' + ssStr : ''} ${ap}`;
-
-    const nextLabel = capitalize(ctx.nextKey);
-    const nextAr = FIVE_PRAYERS.find((p) => p.key === ctx.nextKey).arabic;
-    const cd = formatDuration(ctx.remainingSec);
-    const q = computeQibla(state.lat, state.lng);
-
-    const lockEl = document.getElementById('widgetLockPreview');
-    lockEl.className = `w-card ${wCls}`;
-    lockEl.innerHTML = `
-      <div class="row-between">
-        <div>
-          <div class="w-muted" style="font-size:12px">${getCurrentCityName()} · ${getHijriLabel(cityNow)}</div>
-          <div class="tabular" style="font-size:24px;font-weight:700;letter-spacing:-0.02em;margin-top:2px">${clockStr}</div>
-        </div>
-        <div style="text-align:right">
-          <div class="w-muted" style="font-size:12px">${nextLabel}${state.widgetShowArabic ? ` · <span class="ar">${nextAr}</span>` : ''}</div>
-          <div class="w-accent tabular" style="font-size:14px;font-weight:700">${formatMinutes(ctx.nextMin)}</div>
-          <div class="w-muted mono tabular" style="font-size:12px">in ${cd}</div>
-        </div>
-      </div>
-    `;
-
-    const circ = 2 * Math.PI * 26;
-    const dashOff = circ * (1 - ctx.pct / 100);
-    const sc = document.getElementById('widgetSmallClock');
-    sc.className = `w-card w-sq ${wCls}`;
-    sc.innerHTML = `
-      <div class="row-between" style="font-size:12px">
-        <span class="w-muted">Waqt</span>
-        <span class="w-accent tabular" style="font-weight:700">${ctx.pct}%</span>
-      </div>
-      <div style="display:flex;justify-content:center;margin:2px 0">
-        <svg width="68" height="68" viewBox="0 0 64 64">
-          <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-width="5"/>
-          <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"
-            stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOff.toFixed(1)}" transform="rotate(-90 32 32)" class="w-accent"/>
-          <text x="32" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${state.timeFormat === '24' ? String(cityNow.hh).padStart(2, '0') + ':' + mmStr : h12 + ':' + mmStr}</text>
-        </svg>
-      </div>
-      <div class="w-muted" style="font-size:12px;text-align:center">${getCurrentCityName()}</div>
-    `;
-
-    const sn = document.getElementById('widgetSmallCountdown');
-    sn.className = `w-card w-sq ${wCls}`;
-    const short = cd.slice(0, state.widgetShowSeconds ? 8 : 5);
-    sn.innerHTML = `
-      <div style="font-size:14px;font-weight:700">${nextLabel} ${state.widgetShowArabic ? `<span class="w-muted ar">${nextAr}</span>` : ''}</div>
-      <div><div class="w-big tabular">${short}</div><div class="w-muted" style="font-size:12px">${state.widgetShowSeconds ? 'h:m:s' : 'hours:min'} left</div></div>
-      <div class="w-accent tabular" style="font-weight:700">at ${formatMinutes(ctx.nextMin)}</div>
-    `;
-
-    const barItems = state.widgetShowSunrise
-      ? [
-          { k: 'fajr', l: 'Fajr' },
-          { k: 'sunrise', l: 'Rise' },
-          { k: 'dhuhr', l: 'Dhuhr' },
-          { k: 'asr', l: 'Asr' },
-          { k: 'maghrib', l: 'Maghrib' },
-          { k: 'isha', l: 'Isha' }
-        ]
-      : FIVE_PRAYERS.map((p) => ({ k: p.key, l: p.label }));
-
-    const mb = document.getElementById('widgetMediumBar');
-    mb.className = `w-card ${wCls}`;
-    mb.innerHTML = `
-      <div class="row-between">
-        <div style="display:flex;align-items:baseline;gap:8px;min-width:0">
-          <span class="tabular" style="font-size:14px;font-weight:700">${clockStr}</span>
-          <span class="w-muted" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${getCurrentCityName()}</span>
-        </div>
-        <span class="w-accent mono tabular" style="font-size:12px;white-space:nowrap">${nextLabel} in ${cd}</span>
-      </div>
-      <div class="w-bar-grid ${state.widgetShowSunrise ? 'cols-6' : 'cols-5'}">
-        ${barItems.map((it) => {
-          const isN = it.k === ctx.nextKey;
-          return `
-            <div class="w-bar-cell ${isN ? 'w-subtle' : ''}">
-              <div class="${isN ? 'w-accent' : 'w-muted'}" style="font-size:12px;font-weight:${isN ? 700 : 500}">${it.l}</div>
-              <div class="tabular" style="font-size:12px;font-weight:650;margin-top:2px">${formatMinutes(ctx.today[it.k]).replace(/ [AP]M/, '')}</div>
-            </div>
-          `;
-        }).join('')}
-      </div>
-      <div class="w-track"><div class="w-fill" style="width:${ctx.pct}%"></div></div>
-    `;
-
-    const lc = document.getElementById('widgetLargeCard');
-    lc.className = `w-card ${wCls}`;
-    lc.innerHTML = `
-      <div class="row-between" style="padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid rgba(128,128,128,0.22);align-items:flex-start">
-        <div>
-          <div class="w-muted" style="font-size:12px">${getGregorianLabel(cityNow)}</div>
-          <div class="w-muted" style="font-size:12px;margin-top:2px">${getHijriLabel(cityNow)}</div>
-        </div>
-        <div style="text-align:right">
-          <div class="tabular" style="font-size:18px;font-weight:700;line-height:1">${clockStr}</div>
-          <div class="w-accent" style="font-size:12px;margin-top:3px">Qibla ${Math.round(q.bearing)}° ${q.cardinal}</div>
-        </div>
-      </div>
-      <div style="margin:4px 0 12px"><div class="w-muted" style="font-size:12px">${nextLabel} in</div><div class="w-big tabular">${cd}</div></div>
-      <div style="display:flex;flex-direction:column;gap:4px">
-        ${FIVE_PRAYERS.map((p) => {
-          const isN = p.key === ctx.nextKey;
-          return `
-            <div class="row-between ${isN ? 'w-subtle' : ''}" style="font-size:13px;padding:6px 8px;border-radius:9px;opacity:${!isN && ctx.nextKey !== 'fajr' && ctx.today[p.key] < cityNow.minutesSinceMidnight ? 0.55 : 1}">
-              <span style="font-weight:${isN ? 700 : 500}" class="${isN ? 'w-accent' : ''}">${p.label}${state.widgetShowArabic ? ` <span class="w-muted ar">${p.arabic}</span>` : ''}</span>
-              <span class="tabular ${isN ? 'w-accent' : ''}" style="font-weight:650">${formatMinutes(ctx.today[p.key])}</span>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    `;
+  const DUAS = [["Waking up", "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ", "تمام تعریف اللہ کے لیے ہے جس نے ہمیں موت کے بعد زندہ کیا اور اسی کی طرف اٹھ کر جانا ہے۔", "All praise is for Allah, who gave us life after death, and to Him is the return."], ["Before sleep", "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا", "اے اللہ! تیرے ہی نام سے مرتا اور جیتا ہوں۔", "In Your name, O Allah, I die and I live."], ["Morning", "اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ", "اے اللہ! تیری ہی مدد سے ہم نے صبح اور شام کی، تیرے ہی حکم سے جیتے اور مرتے ہیں، اور تیری ہی طرف اٹھنا ہے۔", "O Allah, by You we reach morning and evening, by You we live and die, and to You is the resurrection."], ["Evening", "اللَّهُمَّ بِكَ أَمْسَيْنَا وَبِكَ أَصْبَحْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ", "اے اللہ! تیری ہی مدد سے ہم نے شام اور صبح کی، تیرے ہی حکم سے جیتے اور مرتے ہیں، اور تیری ہی طرف لوٹنا ہے۔", "O Allah, by You we reach evening and morning, by You we live and die, and to You is our return."], ["Before eating", "بِسْمِ اللَّهِ", "اللہ کے نام سے۔", "In the name of Allah."], ["After eating", "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ", "اللہ کا شکر ہے جس نے ہمیں کھلایا، پلایا اور مسلمان بنایا۔", "Praise be to Allah, who fed us, gave us drink and made us Muslims."], ["Leaving home", "بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", "اللہ کے نام سے، میں نے اللہ پر بھروسہ کیا، اور اللہ کے بغیر نہ کوئی طاقت ہے نہ قوت۔", "In the name of Allah, I trust in Allah; there is no power or strength except with Allah."], ["Entering the mosque", "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ", "اے اللہ! میرے لیے اپنی رحمت کے دروازے کھول دے۔", "O Allah, open for me the doors of Your mercy."], ["Leaving the mosque", "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ", "اے اللہ! میں تجھ سے تیرا فضل مانگتا ہوں۔", "O Allah, I ask You of Your bounty."], ["After salah", "اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ", "اے اللہ! تو سلامتی والا ہے اور تجھی سے سلامتی ہے، تو بڑی برکت والا ہے، اے جلال اور عزت والے۔", "O Allah, You are Peace and from You comes peace. Blessed are You, Owner of majesty and honour."], ["Tasbih after salah", "سُبْحَانَ اللَّهِ (٣٣) الْحَمْدُ لِلَّهِ (٣٣) اللَّهُ أَكْبَرُ (٣٤)", "اللہ پاک ہے (۳۳)، تمام تعریف اللہ کی ہے (۳۳)، اللہ سب سے بڑا ہے (۳۴)۔", "Glory be to Allah (33), praise be to Allah (33), Allah is the Greatest (34)."], ["Good in both worlds (2:201)", "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ", "اے ہمارے رب! ہمیں دنیا میں بھلائی دے اور آخرت میں بھی، اور ہمیں آگ کے عذاب سے بچا۔", "Our Lord, give us good in this world and in the Hereafter, and save us from the Fire."], ["For knowledge (20:114)", "رَبِّ زِدْنِي عِلْمًا", "اے میرے رب! میرے علم میں اضافہ فرما۔", "My Lord, increase me in knowledge."], ["For parents (17:24)", "رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا", "اے میرے رب! ان دونوں پر رحم فرما جیسا کہ انہوں نے بچپن میں مجھے پالا۔", "My Lord, have mercy on them both, as they raised me when I was small."]];
+  const duaHtml = (d) => `<h3 class="card-title">${d[0]}</h3><p class="dua-ar" dir="rtl" lang="ar">${d[1]}</p><p class="dua-ur" dir="rtl" lang="ur">${d[2]}</p><p class="card-desc">${d[3]}</p>`;
+  function renderDuas() {
+    const el = document.getElementById('duaDaily');
+    const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+    if (el.dataset.day === String(day)) return;
+    el.dataset.day = day;
+    el.innerHTML = duaHtml(DUAS[day % DUAS.length]);
+    document.getElementById('duaList').innerHTML = DUAS.map((d) => `<section class="card card-pad stack-sm">${duaHtml(d)}</section>`).join('');
   }
 
   function renderAlertsTab(ctx) {
@@ -970,7 +843,12 @@
     el.innerHTML = `<table class="ramadan tabular"><tr><th>Roza</th><th>Day</th><th>Sehri ends</th><th>Iftar</th></tr>${rows}</table>`;
   }
 
+  function readNativeCount() { if (window.WaqtAndroid) state.tasbih = window.WaqtAndroid.getCount(); }
+  function writeNativeCount() { if (window.WaqtAndroid) window.WaqtAndroid.setCount(state.tasbih); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) renderExtras(); });
+
   function renderExtras() {
+    readNativeCount();
     renderRamadan();
     document.getElementById('tasbihBtn').textContent = state.tasbih;
     const html = [...FIVE_PRAYERS, { key: 'witr', label: 'Witr' }].map((p) => `
@@ -1173,7 +1051,7 @@
     renderHeader();
     if (state.activeTab === 'today' || full) renderTodayTab(cityNow, ctx);
     if (state.activeTab === 'qibla') renderQiblaTab();
-    if (state.activeTab === 'widgets' || full) renderWidgetsTab(cityNow, ctx);
+    renderDuas();
     if (full) {
       renderAlertsTab(ctx);
       renderQiblaTab();
@@ -1245,61 +1123,6 @@
       tick(true);
     }
   });
-
-  // Widget Studio
-  document.querySelectorAll('.swatch-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.widgetTheme = btn.dataset.widgetTheme;
-      saveState();
-      tick(false);
-    });
-  });
-  ['widgetShowArabic', 'widgetShowSunrise', 'widgetShowSeconds'].forEach((id) => {
-    document.getElementById(id).addEventListener('change', (e) => {
-      state[id] = e.target.checked;
-      saveState();
-      tick(false);
-    });
-  });
-  document.getElementById('copyWidgetSpecBtn').addEventListener('click', async () => {
-    const spec = JSON.stringify({
-      app: 'Waqt',
-      city: getCurrentCityName(),
-      lat: state.lat,
-      lng: state.lng,
-      tz: state.tz,
-      method: state.method,
-      asr: state.asrMethod,
-      theme: state.widgetTheme,
-      showArabic: state.widgetShowArabic,
-      showSunrise: state.widgetShowSunrise,
-      timeFormat: state.timeFormat
-    }, null, 2);
-    try {
-      await navigator.clipboard.writeText(spec);
-      showToast('Widget config copied', 'Ready to wire into Android Glance or iOS WidgetKit.', false);
-    } catch (e) {
-      showToast('Widget spec ready', `${getCurrentCityName()} · ${state.widgetTheme} · ${state.method}`, false);
-    }
-  });
-
-  // Tap a widget to show it full screen and keep the screen awake
-  let wakeLock = null;
-  async function toggleFull(card) {
-    const open = !card.hasAttribute('data-full');
-    document.querySelectorAll('.w-card[data-full]').forEach((c) => c.removeAttribute('data-full'));
-    if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
-    if (!open) return;
-    card.setAttribute('data-full', '');
-    try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { /* not supported */ }
-  }
-  ['widgetLockPreview', 'widgetSmallClock', 'widgetSmallCountdown', 'widgetMediumBar', 'widgetLargeCard'].forEach((id) => {
-    const card = document.getElementById(id);
-    card.tabIndex = 0;
-    card.addEventListener('click', () => toggleFull(card));
-    card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'Escape') toggleFull(card); });
-  });
-  window.addEventListener('hashchange', () => { const c = document.querySelector('.w-card[data-full]'); if (c) toggleFull(c); });
 
   // Alerts
   document.getElementById('enableNotifBtn').addEventListener('click', async () => {
@@ -1430,12 +1253,14 @@
 
   // Tasbih and Qaza
   document.getElementById('tasbihBtn').addEventListener('click', () => {
+    readNativeCount();
     state.tasbih += 1;
+    writeNativeCount();
     if (navigator.vibrate) navigator.vibrate(state.tasbih % 33 === 0 ? 200 : 20);
     saveState();
     renderExtras();
   });
-  document.getElementById('tasbihReset').addEventListener('click', () => { state.tasbih = 0; saveState(); renderExtras(); });
+  document.getElementById('tasbihReset').addEventListener('click', () => { state.tasbih = 0; writeNativeCount(); saveState(); renderExtras(); });
   document.getElementById('qazaRows').addEventListener('click', (e) => {
     const b = e.target.closest('[data-qaza]');
     if (!b) return;

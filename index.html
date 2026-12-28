@@ -189,54 +189,10 @@
     </main>
 
     <!-- TAB 2: WIDGET STUDIO -->
-    <main id="tab-widgets" class="tab-panel hidden">
-      <section class="card card-pad stack-sm">
-        <div class="row-between">
-          <div>
-            <h2 class="card-title">Prayer Displays</h2>
-            <p class="card-desc">Tap any card to show it full screen with the screen kept on.</p>
-          </div>
-          <button id="copyWidgetSpecBtn" type="button" class="hidden">Copy</button>
-        </div>
-
-        <div class="row-between divider-top" style="flex-wrap:wrap;margin-top:2px">
-          <span class="field-label">Theme</span>
-          <div class="theme-swatches">
-            <button type="button" data-widget-theme="emerald" class="swatch-btn">Emerald</button>
-            <button type="button" data-widget-theme="sand" class="swatch-btn">Sand</button>
-            <button type="button" data-widget-theme="obsidian" class="swatch-btn">Obsidian</button>
-            <button type="button" data-widget-theme="auto" class="swatch-btn">Auto</button>
-          </div>
-        </div>
-
-        <div class="row-wrap">
-          <label class="check-label"><input id="widgetShowArabic" type="checkbox" /> Arabic names</label>
-          <label class="check-label"><input id="widgetShowSunrise" type="checkbox" /> Include Sunrise</label>
-          <label class="check-label"><input id="widgetShowSeconds" type="checkbox" /> Live seconds</label>
-        </div>
-      </section>
-
-      <section id="widgetShowcaseBg" class="wallpaper wallpaper-emerald">
-        <div>
-          <div id="widgetLabelLock" class="w-section-label">Strip</div>
-          <div id="widgetLockPreview" class="w-card"></div>
-        </div>
-        <div>
-          <div id="widgetLabelSmall" class="w-section-label">Clock and countdown</div>
-          <div class="w-grid-2">
-            <div id="widgetSmallClock" class="w-card w-sq"></div>
-            <div id="widgetSmallCountdown" class="w-card w-sq"></div>
-          </div>
-        </div>
-        <div>
-          <div id="widgetLabelMedium" class="w-section-label">Day bar</div>
-          <div id="widgetMediumBar" class="w-card"></div>
-        </div>
-        <div>
-          <div id="widgetLabelLarge" class="w-section-label">Full timetable</div>
-          <div id="widgetLargeCard" class="w-card"></div>
-        </div>
-      </section>
+    <main id="tab-duas" class="tab-panel hidden">
+      <section class="card card-pad stack-sm"><h2 class="card-title">Dua of the day</h2><div id="duaDaily"></div></section>
+      <h2 class="card-title">Duas and adhkar</h2>
+      <div id="duaList" class="stack-sm"></div>
     </main>
 
     <!-- TAB 3: ALERTS & ADHAN -->
@@ -496,9 +452,9 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
         <span>Today</span>
       </button>
-      <button type="button" data-tab="widgets" class="nav-btn">
+      <button type="button" data-tab="duas" class="nav-btn">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/></svg>
-        <span>Widgets</span>
+        <span>Duas</span>
       </button>
       <button type="button" data-tab="alerts" class="nav-btn">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>

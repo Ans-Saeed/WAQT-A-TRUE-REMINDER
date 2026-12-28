@@ -51,9 +51,9 @@
       "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Widget Studio",
-      "short_name": "Widgets",
-      "url": "./index.html#widgets",
+      "name": "Duas",
+      "short_name": "Duas",
+      "url": "./index.html#duas",
       "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
     },
     {

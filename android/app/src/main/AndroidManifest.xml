@@ -14,13 +14,29 @@
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
     <service android:name=".Player" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
-    <receiver android:name=".Widget" android:exported="true">
+    <receiver android:name=".Widget" android:exported="true" android:label="Full timetable">
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/>
     </receiver>
-    <receiver android:name=".SmallWidget" android:exported="true" android:label="Waqt countdown">
+    <receiver android:name=".SmallWidget" android:exported="true" android:label="Countdown">
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/small_info"/>
+    </receiver>
+    <receiver android:name=".ClockWidget" android:exported="true" android:label="Clock">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/clock_info"/>
+    </receiver>
+    <receiver android:name=".StripWidget" android:exported="true" android:label="Next prayer strip">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/strip_info"/>
+    </receiver>
+    <receiver android:name=".BarWidget" android:exported="true" android:label="Day bar">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/bar_info"/>
+    </receiver>
+    <receiver android:name=".TasbihWidget" android:exported="true" android:label="Tasbih counter">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/tasbih_info"/>
     </receiver>
     <receiver android:name=".Alarm" android:exported="true">
       <intent-filter>
