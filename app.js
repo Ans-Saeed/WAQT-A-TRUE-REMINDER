@@ -85,6 +85,7 @@
     zone: null,
     tasbih: 0,
     qaza: {},
+    adhanSound: 'melodic',
     compassOn: false
   };
 
@@ -444,11 +445,12 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && audioCtx) unlockAudio(); });
 
   // Real adhan recording (CC0, Wikimedia Commons: "Beautiful adhan.ogg" by Adam-synagda)
-  const adhanAudio = new Audio('https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_adhan.ogg');
+  const SOUNDS = { melodic: 'Beautiful_adhan.ogg', spoken: 'Adhan_wiki.oga', azan: 'Azan.ogg' };
+  const adhanAudio = new Audio();
   async function playCallTone(type) {
     unlockAudio();
     if (type === 'adhan') {
-      try { adhanAudio.currentTime = 0; await adhanAudio.play(); return true; } catch (e) { /* offline or unsupported: use tone */ }
+      try { adhanAudio.src = 'https://commons.wikimedia.org/wiki/Special:FilePath/' + (SOUNDS[state.adhanSound] || SOUNDS.melodic); await adhanAudio.play(); return true; } catch (e) { /* offline or unsupported: use tone */ }
     }
     if (!audioCtx) return false;
     if (audioCtx.state !== 'running') {
@@ -945,7 +947,31 @@
     }).join('');
   }
 
+  function renderRamadan() {
+    const el = document.getElementById('ramadanRows');
+    const key = [state.cityId, state.lat, state.lng, state.method, state.asrMethod, state.hijriOffset, JSON.stringify(state.offsets), new Date().toDateString()].join();
+    if (el.dataset.key === key) return;
+    el.dataset.key = key;
+    const hijri = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', { month: 'numeric', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    const c = getCityNow();
+    let rows = '', year = '', found = false;
+    for (let i = 0; i < 420; i++) {
+      const date = new Date(Date.UTC(c.y, c.m - 1, c.d + i, 12));
+      const parts = hijri.formatToParts(new Date(date.getTime() + state.hijriOffset * 86400000));
+      const get = (t) => parseInt(parts.find((p) => p.type === t).value, 10);
+      if (get('month') !== 9) { if (found) break; continue; }
+      found = true;
+      year = parts.find((p) => p.type === 'year' || p.type === 'relatedYear').value;
+      const times = computeDayMinutes(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), state.lat, state.lng, tzAt(date.getTime()), state.method, state.asrMethod, state.offsets);
+      const day = date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+      rows += `<tr><td>${get('day')}</td><td>${day}</td><td>${formatMinutes(times.fajr)}</td><td>${formatMinutes(times.maghrib)}</td></tr>`;
+    }
+    document.getElementById('ramadanTitle').textContent = `Ramadan ${parseInt(year, 10)} calendar`;
+    el.innerHTML = `<table class="ramadan tabular"><tr><th>Roza</th><th>Day</th><th>Sehri ends</th><th>Iftar</th></tr>${rows}</table>`;
+  }
+
   function renderExtras() {
+    renderRamadan();
     document.getElementById('tasbihBtn').textContent = state.tasbih;
     const html = [...FIVE_PRAYERS, { key: 'witr', label: 'Witr' }].map((p) => `
       <div class="offset-row">
@@ -1137,7 +1163,7 @@
       });
     }
     events.sort((a, b) => a.t - b.t);
-    window.WaqtAndroid.schedule(JSON.stringify(events));
+    window.WaqtAndroid.schedule(JSON.stringify({ events, sound: state.adhanSound }));
   }
 
   function tick(full) {
@@ -1294,7 +1320,21 @@
     }
   });
 
+  const soundSel = document.getElementById('adhanSoundSel');
+  if (window.WaqtAndroid) soundSel.add(new Option('My own file (from phone)', 'custom'));
+  soundSel.value = state.adhanSound;
+  soundSel.addEventListener('change', () => {
+    state.adhanSound = soundSel.value;
+    saveState();
+    syncNative();
+    if (soundSel.value === 'custom') window.WaqtAndroid.pickSound();
+  });
+  document.getElementById('stopSoundBtn').addEventListener('click', () => {
+    adhanAudio.pause();
+    if (window.WaqtAndroid) window.WaqtAndroid.stop();
+  });
   document.getElementById('testAdhanSoundBtn').addEventListener('click', () => {
+    if (window.WaqtAndroid) { syncNative(); window.WaqtAndroid.test(); return; }
     playCallTone('adhan').then((ok) => showToast(ok ? 'Playing call preview' : 'Sound is blocked', ok ? 'No sound? Raise media volume and turn off silent mode.' : 'Tap the button once more.', false));
   });
 

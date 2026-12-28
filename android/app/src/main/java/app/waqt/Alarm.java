@@ -2,21 +2,27 @@ package app.waqt;
 
 import android.app.*;
 import android.content.*;
-import android.media.AudioAttributes;
-import android.media.RingtoneManager;
-import android.net.Uri;
 import org.json.*;
 
 public class Alarm extends BroadcastReceiver {
   static JSONArray events(Context c) {
-    try { return new JSONArray(c.getSharedPreferences("waqt", 0).getString("events", "[]")); }
+    try { return new JSONObject(c.getSharedPreferences("waqt", 0).getString("data", "{}")).getJSONArray("events"); }
     catch (JSONException e) { return new JSONArray(); }
   }
 
   static void save(Context c, String json) {
-    c.getSharedPreferences("waqt", 0).edit().putString("events", json).apply();
+    c.getSharedPreferences("waqt", 0).edit().putString("data", json).apply();
     next(c);
     Widget.refresh(c);
+  }
+
+  static void notifyPlain(Context c, String title, String mode) {
+    NotificationManager nm = c.getSystemService(NotificationManager.class);
+    NotificationChannel ch = new NotificationChannel("plain_" + mode, "Prayer " + mode, NotificationManager.IMPORTANCE_HIGH);
+    if ("silent".equals(mode)) ch.setSound(null, null);
+    nm.createNotificationChannel(ch);
+    nm.notify(1, new Notification.Builder(c, ch.getId()).setSmallIcon(R.drawable.icon)
+        .setContentTitle(title).setContentIntent(open(c)).setAutoCancel(true).build());
   }
 
   static PendingIntent open(Context c) {
@@ -40,14 +46,11 @@ public class Alarm extends BroadcastReceiver {
   @Override public void onReceive(Context c, Intent in) {
     String mode = in.getStringExtra("mode");
     if ("fire".equals(in.getAction()) && !"off".equals(mode)) {
-      NotificationManager nm = c.getSystemService(NotificationManager.class);
-      NotificationChannel ch = new NotificationChannel("waqt_" + mode, "Prayer " + mode, NotificationManager.IMPORTANCE_HIGH);
-      Uri sound = "adhan".equals(mode) ? Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.adhan)
-          : "chime".equals(mode) ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION) : null;
-      ch.setSound(sound, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
-      nm.createNotificationChannel(ch);
-      nm.notify(1, new Notification.Builder(c, ch.getId()).setSmallIcon(R.drawable.icon)
-          .setContentTitle(in.getStringExtra("title")).setContentIntent(open(c)).setAutoCancel(true).build());
+      String title = in.getStringExtra("title");
+      if ("adhan".equals(mode)) {
+        try { c.startForegroundService(new Intent(c, Player.class).putExtra("title", title)); }
+        catch (Exception x) { notifyPlain(c, title, "chime"); }
+      } else notifyPlain(c, title, mode);
     }
     next(c);
     Widget.refresh(c);

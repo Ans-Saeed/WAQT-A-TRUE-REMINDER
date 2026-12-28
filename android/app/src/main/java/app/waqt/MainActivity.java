@@ -1,11 +1,18 @@
 package app.waqt;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.webkit.*;
 
 public class MainActivity extends Activity {
+  @Override protected void onActivityResult(int code, int result, Intent data) {
+    if (code != 7 || data == null || data.getData() == null) return;
+    getContentResolver().takePersistableUriPermission(data.getData(), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+    getSharedPreferences("waqt", 0).edit().putString("custom", data.getData().toString()).apply();
+  }
+
   @Override protected void onCreate(Bundle saved) {
     super.onCreate(saved);
     WebView web = new WebView(this);
@@ -18,6 +25,11 @@ public class MainActivity extends Activity {
     });
     web.addJavascriptInterface(new Object() {
       @JavascriptInterface public void schedule(String json) { Alarm.save(getApplicationContext(), json); }
+      @JavascriptInterface public void test() { startForegroundService(new Intent(MainActivity.this, Player.class).putExtra("title", "Adhan test")); }
+      @JavascriptInterface public void stop() { stopService(new Intent(MainActivity.this, Player.class)); }
+      @JavascriptInterface public void pickSound() {
+        startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*"), 7);
+      }
     }, "WaqtAndroid");
     setContentView(web);
     web.loadUrl("file:///android_asset/index.html");

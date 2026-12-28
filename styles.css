@@ -683,3 +683,5 @@ button { cursor: pointer; }
 .w-card { cursor: pointer; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22); }
 .w-big { font-size: 30px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.1; }
 .w-card[data-full] { position: fixed; inset: 0; z-index: 1000; margin: 0; border-radius: 0; overflow: auto; display: flex; flex-direction: column; justify-content: center; zoom: 1.3; padding: 20px; }
+.ramadan { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ramadan th, .ramadan td { text-align: left; padding: 6px 4px; border-bottom: 1px solid rgba(128,128,128,0.25); }

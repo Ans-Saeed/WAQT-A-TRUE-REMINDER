@@ -18,7 +18,11 @@ jobs:
           mkdir -p $M/assets $M/res/raw $M/res/drawable
           cp -r index.html app.js styles.css manifest.webmanifest icons $M/assets/
           cp icons/icon-192.png $M/res/drawable/icon.png
-          curl -fL -A "WaqtBuild/1.0 (https://github.com/Ans-Saeed/WAQT-A-TRUE-REMINDER)" -o $M/res/raw/adhan.ogg "https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_adhan.ogg"
+          for p in melodic.ogg=Beautiful_adhan.ogg spoken.ogg=Adhan_wiki.oga azan.ogg=Azan.ogg; do
+            curl -fL --retry 3 -A "WaqtBuild/1.0 (https://github.com/Ans-Saeed/WAQT-A-TRUE-REMINDER)" -o "$M/res/raw/${p%%=*}" "https://commons.wikimedia.org/wiki/Special:FilePath/${p#*=}"
+          done
+      - uses: actions/cache@v4
+        with: { path: ~/.android/debug.keystore, key: waqt-debug-key-v1 }
       - run: gradle -p android assembleDebug
       - name: Publish APK
         env: { GH_TOKEN: '${{ github.token }}' }

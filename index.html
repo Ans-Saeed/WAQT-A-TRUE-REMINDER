@@ -171,6 +171,11 @@
       </section>
 
       <p id="methodSummaryNote" class="method-note"></p>
+      <details class="card card-pad">
+        <summary class="card-title" id="ramadanTitle" style="cursor:pointer">Ramadan calendar</summary>
+        <p class="card-desc">Dates depend on moon sighting. Adjust the Hijri offset in Settings if needed.</p>
+        <div id="ramadanRows" style="overflow-x:auto"></div>
+      </details>
       <section class="card card-pad stack-sm" style="text-align:center">
         <h2 class="card-title">Tasbih</h2>
         <button id="tasbihBtn" type="button" class="btn-primary tabular" style="font-size:32px;padding:20px" aria-label="Count one">0</button>
@@ -245,6 +250,14 @@
           <button id="enableNotifBtn" type="button" class="btn-primary">Enable Alerts</button>
         </div>
 
+        <label class="card-desc" for="adhanSoundSel">Adhan sound</label>
+        <select id="adhanSoundSel" style="width:100%;padding:10px;border-radius:10px">
+          <option value="melodic">Melodic adhan</option>
+          <option value="spoken">Spoken adhan</option>
+          <option value="azan">Azan (Andrewler)</option>
+        </select>
+        <button id="stopSoundBtn" type="button" class="link-btn">Stop sound</button>
+        <p class="card-desc">Wikimedia Commons: Beautiful adhan, Adam-synagda (CC0); Adhan wiki, Jarih (CC BY-SA 3.0); Azan, Andrewler (CC BY-SA 4.0).</p>
         <div class="btn-grid-2 divider-top" style="margin-top:2px">
           <button id="testAdhanSoundBtn" type="button" class="btn-secondary">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
